@@ -1,0 +1,29 @@
+# Virtual Environment
+.venv/
+env/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Data and Models
+data/raw/
+data/processed/*.parquet
+checkpoints/*.pt
+checkpoints/*.pth
+runs/
+logs/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
