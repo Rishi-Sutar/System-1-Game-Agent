@@ -6,6 +6,7 @@ engineered specifically for decision policies with multiple safe actions.
 
 from __future__ import annotations
 
+import templerun_rl.constants as C
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -115,19 +116,59 @@ class HardNegativeMarginLoss(nn.Module):
             losses.append(violations.mean())
 
         if not losses:
-            return torch.tensor(0.0, device=logits.device, requires_grad=True)
+            return (logits * 0.0).sum()
+
+        return torch.stack(losses).mean()
+
+
+class ActionOrthogonalityLoss(nn.Module):
+    """Penalizes excessive cosine similarity between semantically incompatible action pairs.
+
+    For example, TURN_LEFT and TURN_RIGHT should not share identical embeddings (as observed
+    when T-junction multi-positives collapse their latent vectors).
+    """
+
+    def __init__(self, target_similarity: float = 0.20):
+        super().__init__()
+        self.target_similarity = target_similarity
+        # Incompatible action pairs that should maintain angular separation:
+        self.incompatible_pairs = [
+            (int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)),
+            (int(C.Action.JUMP), int(C.Action.SLIDE)),
+            (int(C.Action.STRAFE_LEFT), int(C.Action.STRAFE_RIGHT)),
+        ]
+
+    def forward(self, action_embeddings: torch.Tensor) -> torch.Tensor:
+        """Compute regularizer on action embeddings (num_actions, embedding_dim)."""
+        losses = []
+        for a1, a2 in self.incompatible_pairs:
+            sim = torch.dot(action_embeddings[a1], action_embeddings[a2])
+            violation = F.relu(sim - self.target_similarity)
+            losses.append(violation.pow(2))
+
+        if not losses:
+            return (action_embeddings * 0.0).sum()
 
         return torch.stack(losses).mean()
 
 
 class ContrastiveDecisionLoss(nn.Module):
-    """Composite loss function combining Multi-Positive InfoNCE and Hard Negative Margin ranking."""
+    """Composite loss function combining Multi-Positive InfoNCE, Hard Negative Margin ranking,
+    and optional Action Orthogonality Regularization."""
 
-    def __init__(self, margin: float = 0.5, hard_negative_weight: float = 0.5):
+    def __init__(
+        self,
+        margin: float = 0.5,
+        hard_negative_weight: float = 0.5,
+        orthogonality_weight: float = 0.0,
+        orthogonality_target: float = 0.20,
+    ):
         super().__init__()
         self.infonce = MultiPositiveInfoNCELoss()
         self.margin_loss = HardNegativeMarginLoss(margin=margin)
+        self.ortho_loss = ActionOrthogonalityLoss(target_similarity=orthogonality_target)
         self.hard_negative_weight = hard_negative_weight
+        self.orthogonality_weight = orthogonality_weight
 
     def forward(
         self,
@@ -149,15 +190,22 @@ class ContrastiveDecisionLoss(nn.Module):
 
         if hard_negative_mask is not None and self.hard_negative_weight > 0.0:
             l_margin = self.margin_loss(raw_logits, positive_mask, hard_negative_mask)
-            total_loss = l_infonce + self.hard_negative_weight * l_margin
         else:
-            l_margin = torch.tensor(0.0, device=masked_logits.device)
-            total_loss = l_infonce
+            l_margin = (raw_logits * 0.0).sum()
+
+        total_loss = l_infonce + self.hard_negative_weight * l_margin
+
+        l_ortho = (raw_logits * 0.0).sum()
+        if self.orthogonality_weight > 0.0 and "action_embeddings" in model_output:
+            action_embs = model_output["action_embeddings"]
+            l_ortho = self.ortho_loss(action_embs)
+            total_loss = total_loss + self.orthogonality_weight * l_ortho
 
         metrics = {
             "loss_total": float(total_loss.item()),
             "loss_infonce": float(l_infonce.item()),
             "loss_margin": float(l_margin.item()),
+            "loss_ortho": float(l_ortho.item()),
         }
 
         return total_loss, metrics

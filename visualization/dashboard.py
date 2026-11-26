@@ -42,7 +42,9 @@ st.sidebar.header("🕹️ Simulation Settings")
 agent_choice = st.sidebar.selectbox(
     "Select Agent Policy",
     [
-        "System 1 Model (Ours)",
+        "System 1 Stage 4 (Recovery - Ours)",
+        "System 1 Stage 3 (Feedback - Ours)",
+        "System 1 Stage 2 (Hard Neg - Ours)",
         "Rule-Based Agent",
         "PPO Baseline (Pretrained)",
         "Random (Masked)",
@@ -51,12 +53,16 @@ agent_choice = st.sidebar.selectbox(
 )
 
 seed = st.sidebar.number_input("Episode Random Seed", min_value=1, max_value=99999, value=42, step=1)
-max_steps = st.sidebar.slider("Maximum Steps", min_value=50, max_value=2000, value=300, step=50)
+max_steps = st.sidebar.slider("Maximum Steps", min_value=50, max_value=5000, value=2000, step=50)
 
 
 @st.cache_resource
-def load_system1_agent():
+def load_system1_agent(checkpoint_path: str | Path | None = None):
+    if checkpoint_path is not None and Path(checkpoint_path).exists():
+        return SystemOneAgent(checkpoint_path=checkpoint_path)
+
     for candidate in (
+        Path("checkpoints/stage4_recovery.pt"),
         Path("checkpoints/stage3_feedback.pt"),
         Path("checkpoints/stage2_hard_neg.pt"),
         Path("checkpoints/stage1_best.pt"),
@@ -67,8 +73,13 @@ def load_system1_agent():
 
 
 def get_agent(choice: str, seed: int):
-    if choice == "System 1 Model (Ours)":
-        return load_system1_agent()
+    if choice == "System 1 Stage 4 (Recovery - Ours)":
+        p = Path("checkpoints/stage4_recovery.pt")
+        return load_system1_agent(p if p.exists() else None)
+    elif choice == "System 1 Stage 3 (Feedback - Ours)":
+        return load_system1_agent(Path("checkpoints/stage3_feedback.pt"))
+    elif choice == "System 1 Stage 2 (Hard Neg - Ours)":
+        return load_system1_agent(Path("checkpoints/stage2_hard_neg.pt"))
     elif choice == "Rule-Based Agent":
         return RuleBasedAgent()
     elif choice == "PPO Baseline (Pretrained)":
@@ -180,18 +191,31 @@ with tab_inspect:
 
 with tab_leaderboard:
     st.subheader("🏆 Multi-Agent Benchmark Leaderboard")
-    summary_path = Path("data/benchmark/benchmark_summary.json")
-    if summary_path.exists():
-        bench_df = pd.read_json(summary_path)
+    paired_summary_path = Path("results/paired_benchmark_summary.csv")
+    checkpoint_summary_path = Path("results/paired_checkpoint_summary.csv")
+    legacy_summary_path = Path("data/benchmark/benchmark_summary.json")
+
+    if paired_summary_path.exists():
+        bench_df = pd.read_csv(paired_summary_path)
         st.dataframe(bench_df, use_container_width=True)
-
-        fig_dist = Path("docs/figures/benchmark_survival_distance.png")
-        if fig_dist.exists():
-            st.image(str(fig_dist), caption="Survival Distance Comparison across Agents")
-
-        fig_lat = Path("docs/figures/benchmark_latency_comparison.png")
-        if fig_lat.exists():
-            st.image(str(fig_lat), caption="Decision Latency vs Survival Performance")
+    elif checkpoint_summary_path.exists():
+        bench_df = pd.read_csv(checkpoint_summary_path)
+        st.dataframe(bench_df, use_container_width=True)
+    elif legacy_summary_path.exists():
+        bench_df = pd.read_json(legacy_summary_path)
+        st.dataframe(bench_df, use_container_width=True)
     else:
-        st.info("No benchmark summary found. Run `scripts/benchmark_agents.py` to generate the multi-agent leaderboard.")
+        st.info("No benchmark summary found. Run `scripts/independent_benchmark.py` to generate the paired benchmark leaderboard.")
+
+    fig_dist = Path("results/figures/paired_distance_distribution.png")
+    if not fig_dist.exists():
+        fig_dist = Path("docs/figures/benchmark_survival_distance.png")
+    if fig_dist.exists():
+        st.image(str(fig_dist), caption="Survival Distance Comparison across Agents")
+
+    fig_lat = Path("results/figures/latency_vs_distance.png")
+    if not fig_lat.exists():
+        fig_lat = Path("docs/figures/benchmark_latency_comparison.png")
+    if fig_lat.exists():
+        st.image(str(fig_lat), caption="Decision Latency vs Survival Performance")
 

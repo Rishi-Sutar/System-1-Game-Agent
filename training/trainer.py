@@ -46,6 +46,7 @@ class ContrastiveTrainer:
         total_loss = 0.0
         total_infonce = 0.0
         total_margin = 0.0
+        total_ortho = 0.0
         correct_top1 = 0
         avoided_hard_negs = 0
         valid_actions = 0
@@ -80,6 +81,7 @@ class ContrastiveTrainer:
             total_loss += metrics["loss_total"] * batch_size
             total_infonce += metrics["loss_infonce"] * batch_size
             total_margin += metrics["loss_margin"] * batch_size
+            total_ortho += metrics.get("loss_ortho", 0.0) * batch_size
 
             # Evaluate decision accuracy
             probs = outputs["probabilities"]
@@ -108,6 +110,7 @@ class ContrastiveTrainer:
             "loss_total": total_loss / total_samples,
             "loss_infonce": total_infonce / total_samples,
             "loss_margin": total_margin / total_samples,
+            "loss_ortho": total_ortho / total_samples,
             "accuracy_top1": correct_top1 / total_samples,
             "avoidance_hard_neg": avoided_hard_negs / total_samples,
             "validity_rate": valid_actions / total_samples,
@@ -122,6 +125,7 @@ class ContrastiveTrainer:
         total_loss = 0.0
         total_infonce = 0.0
         total_margin = 0.0
+        total_ortho = 0.0
         correct_top1 = 0
         avoided_hard_negs = 0
         valid_actions = 0
@@ -147,6 +151,7 @@ class ContrastiveTrainer:
             total_loss += metrics["loss_total"] * batch_size
             total_infonce += metrics["loss_infonce"] * batch_size
             total_margin += metrics["loss_margin"] * batch_size
+            total_ortho += metrics.get("loss_ortho", 0.0) * batch_size
 
             probs = outputs["probabilities"]
             chosen_actions = torch.argmax(probs, dim=-1)
@@ -184,6 +189,7 @@ class ContrastiveTrainer:
             "loss_total": total_loss / total_samples,
             "loss_infonce": total_infonce / total_samples,
             "loss_margin": total_margin / total_samples,
+            "loss_ortho": total_ortho / total_samples,
             "accuracy_top1": correct_top1 / total_samples,
             "avoidance_hard_neg": avoided_hard_negs / total_samples,
             "validity_rate": valid_actions / total_samples,

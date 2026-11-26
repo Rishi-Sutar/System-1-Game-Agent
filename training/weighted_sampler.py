@@ -14,12 +14,13 @@ from data.dataset import ContrastiveDecisionDataset
 
 def compute_positive_label_weights(
     positive_masks: torch.Tensor,
-    max_weight: float = 6.0,
+    max_weight: float = 8.0,
+    action_multipliers: dict[int, float] | None = None,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Compute inverse-square-root sample weights keyed on ground-truth positive actions.
 
     Each sample receives the maximum weight of any action in its ``positive_actions`` set:
-        w_a = min(max_weight, sqrt(N_NOOP / max(1, N_a))),   with w_NOOP = 1.0
+        w_a = min(max_weight, mult_a * sqrt(N_NOOP / max(1, N_a))),   with w_NOOP = 1.0
 
     This preserves baseline exposure to straight-track NOOP transitions while amplifying
     rare maneuver targets (SLIDE, TURN_LEFT, TURN_RIGHT, JUMP, corrective STRAFE).
@@ -36,6 +37,8 @@ def compute_positive_label_weights(
         else:
             cnt = max(1, int(action_counts[act_id]))
             raw_w = np.sqrt(float(n_noop) / float(cnt))
+            if action_multipliers and act_id in action_multipliers:
+                raw_w *= float(action_multipliers[act_id])
             action_weights[act_id] = float(min(max_weight, max(1.0, raw_w)))
 
     sample_weights = np.ones(len(pos_np), dtype=np.float64)
@@ -55,7 +58,8 @@ def compute_positive_label_weights(
 
 def build_weighted_sampler(
     dataset: ContrastiveDecisionDataset,
-    max_weight: float = 6.0,
+    max_weight: float = 8.0,
+    action_multipliers: dict[int, float] | None = None,
     num_samples: int | None = None,
     seed: int = 42,
 ) -> tuple[WeightedRandomSampler, np.ndarray, dict[str, Any]]:
@@ -63,6 +67,7 @@ def build_weighted_sampler(
     sample_weights, meta = compute_positive_label_weights(
         dataset.positive_masks,
         max_weight=max_weight,
+        action_multipliers=action_multipliers,
     )
     gen = torch.Generator()
     gen.manual_seed(seed)
