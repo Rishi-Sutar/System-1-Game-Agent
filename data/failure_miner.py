@@ -99,7 +99,23 @@ class FailureMiner:
                         if fatal_act in fatal_step["positive_actions"]:
                             fatal_step["positive_actions"].remove(fatal_act)
                         if not fatal_step["positive_actions"]:
-                            fatal_step["positive_actions"].append(int(C.Action.NOOP))
+                            # Infer safe maneuver from observation if a hazard forced action
+                            f_obs = np.asarray(fatal_step["obs"], dtype=np.float32)
+                            f_mask = np.asarray(fatal_step["action_mask"], dtype=bool)
+                            if f_obs[11] > 0.5:
+                                if f_obs[9] > 0.5 and f_mask[int(C.Action.TURN_LEFT)]:
+                                    fatal_step["positive_actions"].append(int(C.Action.TURN_LEFT))
+                                elif f_obs[10] > 0.5 and f_mask[int(C.Action.TURN_RIGHT)]:
+                                    fatal_step["positive_actions"].append(int(C.Action.TURN_RIGHT))
+                            elif (f_obs[7] > 0.5 or f_obs[16] > 0.5) and f_mask[int(C.Action.SLIDE)]:
+                                fatal_step["positive_actions"].append(int(C.Action.SLIDE))
+                            elif (f_obs[6] > 0.5 or f_obs[15] > 0.5) and f_mask[int(C.Action.JUMP)]:
+                                fatal_step["positive_actions"].append(int(C.Action.JUMP))
+                            if not fatal_step["positive_actions"]:
+                                fatal_step["positive_actions"].append(int(C.Action.NOOP))
+                        fatal_step["hard_negatives"] = sorted(
+                            set(fatal_step["hard_negatives"]) - set(fatal_step["positive_actions"])
+                        )
 
                     for rec in crit_window:
                         rec_copy = rec.copy()

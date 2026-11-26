@@ -13,6 +13,7 @@ from data.dataset import ContrastiveDecisionDataset
 from models.contrastive_model import SystemOneContrastiveModel
 from models.losses import ContrastiveDecisionLoss
 from training.trainer import ContrastiveTrainer
+from training.weighted_sampler import build_weighted_sampler
 
 
 def run_stage3_feedback_finetuning(
@@ -21,11 +22,14 @@ def run_stage3_feedback_finetuning(
     mined_failures_path: str | Path = "data/processed/mined_failures.parquet",
     stage2_checkpoint: str | Path = "checkpoints/stage2_hard_neg.pt",
     output_dir: str | Path = "checkpoints",
-    epochs: int = 8,
+    epochs: int = 10,
     batch_size: int = 64,
     lr: float = 1e-4,
     margin: float = 0.6,
     hard_negative_weight: float = 1.2,
+    use_weighted_sampler: bool = True,
+    max_sampler_weight: float = 6.0,
+    early_stopping_patience: int | None = 3,
     seed: int = 42,
     verbose: bool = True,
 ) -> tuple[SystemOneContrastiveModel, list[dict]]:
@@ -55,7 +59,11 @@ def run_stage3_feedback_finetuning(
     train_dataset = ContrastiveDecisionDataset(combined_train)
     val_dataset = ContrastiveDecisionDataset(val_path)
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+    if use_weighted_sampler:
+        sampler, _, _ = build_weighted_sampler(train_dataset, max_weight=max_sampler_weight, seed=seed)
+        train_loader = DataLoader(train_dataset, batch_size=batch_size, sampler=sampler)
+    else:
+        train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
 
     # 2. Load Stage 2 checkpoint
@@ -94,6 +102,7 @@ def run_stage3_feedback_finetuning(
         val_loader=val_loader,
         epochs=epochs,
         checkpoint_dir=out_dir / "stage3",
+        early_stopping_patience=early_stopping_patience,
         verbose=verbose,
     )
 

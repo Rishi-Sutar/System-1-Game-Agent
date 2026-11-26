@@ -27,86 +27,164 @@ from game.action_controller import compute_action_mask
 
 
 def label_contrastive_actions(obs: np.ndarray, action_mask: np.ndarray) -> tuple[list[int], list[int]]:
-    """Determine positive and hard negative actions for a given observation state.
+    """Determine strategically desirable positives and catastrophic hard negatives for a state.
 
-    Returns:
-        positive_actions: List of optimal/safe action IDs (Tier 1 & Tier 2).
-        hard_negatives: List of physically valid but catastrophic mistake action IDs (Tier 3).
+    Explicitly separates three action tiers:
+      1. Physically valid actions (``action_mask``).
+      2. Immediately safe actions (avoid step-t+1 death/stumble).
+      3. Strategically desirable actions (``positive_actions``): minimal optimal maneuvers
+         matching simulator entry-crossing timing without unnecessary straight-track jitter.
+
+    Invariants:
+      - Every action in ``positive_actions`` has ``action_mask[a] == True``.
+      - ``set(positive_actions).isdisjoint(set(hard_negatives))``.
+      - Never assigns ``NOOP`` as positive when a required maneuver is valid and needed.
     """
-    is_turn = bool(obs[11] > 0.5)
-    can_tl = bool(obs[9] > 0.5)
-    can_tr = bool(obs[10] > 0.5)
+    is_sliding = bool(obs[2] > 0.5)
+    is_on_ground = bool(obs[3] > 0.5)
+    is_strafing = bool(obs[5] > 0.5)
     must_jump = bool(obs[6] > 0.5)
     must_slide = bool(obs[7] > 0.5)
-    is_on_ground = bool(obs[3] > 0.5)
+    can_tl = bool(obs[9] > 0.5)
+    can_tr = bool(obs[10] > 0.5)
+    is_turn = bool(obs[11] > 0.5)
+
+    next_is_turn = bool(obs[12] > 0.5)
+    next_must_jump = bool(obs[15] > 0.5)
+    next_must_slide = bool(obs[16] > 0.5)
+    next_wide_gap = bool(obs[17] > 0.5)
+
+    cp = float(obs[27])
     lane_norm = float(obs[28])
+    narrow_norm = float(obs[29])
+    predicted_next_cp = float(obs[30])  # projected cell_progress after 1 step
+    slide_landing_hazard = float(obs[37])
 
     positive_actions: list[int] = []
     hard_negatives: list[int] = []
 
-    # Case 1: Junction Turn
+    def _add_if_valid(target_list: list[int], act: int) -> None:
+        if action_mask[act]:
+            target_list.append(act)
+
+    # Case 1: Active Junction Turn (highest priority — wait 1 frame with NOOP if too early/strafing and margin remains)
     if is_turn:
-        if can_tl:
-            positive_actions.append(int(C.Action.TURN_LEFT))
-        if can_tr:
-            positive_actions.append(int(C.Action.TURN_RIGHT))
-        # Hard negatives: maintaining NOOP, jumping, or sliding on a junction leads to running off the edge
-        hard_negatives.append(int(C.Action.NOOP))
-        if action_mask[int(C.Action.JUMP)]:
-            hard_negatives.append(int(C.Action.JUMP))
-        if action_mask[int(C.Action.SLIDE)]:
-            hard_negatives.append(int(C.Action.SLIDE))
-        if not can_tl and action_mask[int(C.Action.TURN_LEFT)]:
-            hard_negatives.append(int(C.Action.TURN_LEFT))
-        if not can_tr and action_mask[int(C.Action.TURN_RIGHT)]:
-            hard_negatives.append(int(C.Action.TURN_RIGHT))
-
-    # Case 2: Immediate Must-Jump Obstacle (Low barrier or hole)
-    elif must_jump:
-        if is_on_ground:
-            if action_mask[int(C.Action.JUMP)]:
-                positive_actions.append(int(C.Action.JUMP))
-            # Hard negatives on ground: sliding or doing nothing results in fatal collision or fall
-            if action_mask[int(C.Action.SLIDE)]:
-                hard_negatives.append(int(C.Action.SLIDE))
-            hard_negatives.append(int(C.Action.NOOP))
-        else:
-            # Already airborne: safely maintain jump flight trajectory
+        too_early_real_turn = (0.10 <= cp < 0.28) or is_strafing
+        can_safely_wait_one_step = (0.10 <= predicted_next_cp <= 0.54) and (can_tl or can_tr)
+        if too_early_real_turn and can_safely_wait_one_step:
+            # Swiping at cp < 0.28 or mid-strafe throws landing offset past kill wall;
+            # NOOP levels tilt and brings cp toward 0.44 center on next frame.
             positive_actions.append(int(C.Action.NOOP))
-
-    # Case 3: Immediate Must-Slide Obstacle (Flame tower or high arch)
-    elif must_slide:
-        if is_on_ground:
-            if action_mask[int(C.Action.SLIDE)]:
-                positive_actions.append(int(C.Action.SLIDE))
-            # Hard negatives on ground: jumping causes mid-air death; NOOP causes collision
-            if action_mask[int(C.Action.JUMP)]:
-                hard_negatives.append(int(C.Action.JUMP))
-            hard_negatives.append(int(C.Action.NOOP))
+            _add_if_valid(hard_negatives, int(C.Action.TURN_LEFT))
+            _add_if_valid(hard_negatives, int(C.Action.TURN_RIGHT))
         else:
-            # Already sliding: safely maintain slide trajectory
-            positive_actions.append(int(C.Action.NOOP))
+            if can_tl:
+                _add_if_valid(positive_actions, int(C.Action.TURN_LEFT))
+            if can_tr:
+                _add_if_valid(positive_actions, int(C.Action.TURN_RIGHT))
+            hard_negatives.append(int(C.Action.NOOP))
+            _add_if_valid(hard_negatives, int(C.Action.JUMP))
+            _add_if_valid(hard_negatives, int(C.Action.SLIDE))
+            if not can_tl:
+                hard_negatives.append(int(C.Action.TURN_LEFT))
+            if not can_tr:
+                hard_negatives.append(int(C.Action.TURN_RIGHT))
 
-    # Case 4: Straight Clear Track
-    else:
-        # Default safe progress
+    # Case 2: Immediate or Imminent Slide Obstacle (takes precedence over jump)
+    elif must_slide or (next_must_slide and (cp >= 0.45 or predicted_next_cp >= 0.95)):
+        if is_on_ground and not is_sliding:
+            _add_if_valid(positive_actions, int(C.Action.SLIDE))
+            _add_if_valid(hard_negatives, int(C.Action.JUMP))
+            hard_negatives.append(int(C.Action.NOOP))
+            hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+        else:
+            # Already sliding or mid-air: only non-masked continuation is legal
+            positive_actions.append(int(C.Action.NOOP))
+            hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+
+    # Case 3: Immediate or Imminent Jump Obstacle (including wide-gap / chained-hazard timing)
+    elif must_jump or next_must_jump:
+        if is_on_ground and not is_sliding:
+            if must_jump:
+                # Already on hazard cell: must jump immediately if valid
+                _add_if_valid(positive_actions, int(C.Action.JUMP))
+                _add_if_valid(hard_negatives, int(C.Action.SLIDE))
+                hard_negatives.append(int(C.Action.NOOP))
+                hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+            else:
+                # Lookahead next_must_jump:
+                # 1) Avoid launching airborne into a downstream slide trap when room remains to defer.
+                #    (Note: landing_hazard==1.0 alone fires normally on 2-cell wide gaps and must NOT block jumping.)
+                chained_slide_trap = abs(slide_landing_hazard - 1.0) < 1e-4
+                min_takeoff_cp = 0.60 if next_wide_gap else 0.35
+                must_act_before_entry = predicted_next_cp >= 0.95
+
+                if chained_slide_trap and not must_act_before_entry:
+                    # Defer premature jump that would land airborne in a downstream slide hazard
+                    positive_actions.append(int(C.Action.NOOP))
+                    _add_if_valid(hard_negatives, int(C.Action.JUMP))
+                    hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+                elif cp >= min_takeoff_cp or must_act_before_entry:
+                    _add_if_valid(positive_actions, int(C.Action.JUMP))
+                    _add_if_valid(hard_negatives, int(C.Action.SLIDE))
+                    if must_act_before_entry or cp >= 0.65:
+                        hard_negatives.append(int(C.Action.NOOP))
+                    hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+                else:
+                    # Too early before wide-gap or standard hurdle: coast closer to takeoff window
+                    positive_actions.append(int(C.Action.NOOP))
+                    hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+        else:
+            # Already airborne/sliding over obstacle: maintain safe flight/slide trajectory
+            positive_actions.append(int(C.Action.NOOP))
+            hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+
+    # Case 4: Early Lookahead Slide Approach (not yet in slide timing window)
+    elif next_must_slide:
         positive_actions.append(int(C.Action.NOOP))
-        # Mild lane adjustments are safe alternatives if not near walls
-        if 0.2 < lane_norm < 0.8:
-            if action_mask[int(C.Action.STRAFE_LEFT)]:
-                positive_actions.append(int(C.Action.STRAFE_LEFT))
-            if action_mask[int(C.Action.STRAFE_RIGHT)]:
-                positive_actions.append(int(C.Action.STRAFE_RIGHT))
-        # Turning on straight path causes violent stumble or fall -> hard negative
-        hard_negatives.append(int(C.Action.TURN_LEFT))
-        hard_negatives.append(int(C.Action.TURN_RIGHT))
+        hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
 
-    # Guarantee at least one positive action exists
+    # Case 5: Narrow Bridge Alignment, Junction Centering, Wall Recovery, or Centered Cruise
+    else:
+        has_narrow_target = (0.10 <= narrow_norm <= 0.90) and (abs(narrow_norm - 0.5) > 0.05)
+        if has_narrow_target:
+            # Stay within safe band of upcoming narrow bridge; never pull back to track center while aligned
+            if lane_norm < narrow_norm - 0.06 and action_mask[int(C.Action.STRAFE_RIGHT)]:
+                positive_actions.append(int(C.Action.STRAFE_RIGHT))
+                _add_if_valid(hard_negatives, int(C.Action.STRAFE_LEFT))
+            elif lane_norm > narrow_norm + 0.06 and action_mask[int(C.Action.STRAFE_LEFT)]:
+                positive_actions.append(int(C.Action.STRAFE_LEFT))
+                _add_if_valid(hard_negatives, int(C.Action.STRAFE_RIGHT))
+            else:
+                positive_actions.append(int(C.Action.NOOP))
+        elif lane_norm < 0.25 and action_mask[int(C.Action.STRAFE_RIGHT)]:
+            # Near left edge: recover toward track center
+            positive_actions.append(int(C.Action.STRAFE_RIGHT))
+            _add_if_valid(hard_negatives, int(C.Action.STRAFE_LEFT))
+        elif lane_norm > 0.75 and action_mask[int(C.Action.STRAFE_LEFT)]:
+            # Near right edge: recover toward track center
+            positive_actions.append(int(C.Action.STRAFE_LEFT))
+            _add_if_valid(hard_negatives, int(C.Action.STRAFE_RIGHT))
+        elif next_is_turn and lane_norm < 0.35 and action_mask[int(C.Action.STRAFE_RIGHT)]:
+            # Center before arriving at junction (turn_lane_carry=3.0)
+            positive_actions.append(int(C.Action.STRAFE_RIGHT))
+        elif next_is_turn and lane_norm > 0.65 and action_mask[int(C.Action.STRAFE_LEFT)]:
+            positive_actions.append(int(C.Action.STRAFE_LEFT))
+        else:
+            # Clear centered track: hold straight with NOOP
+            positive_actions.append(int(C.Action.NOOP))
+
+        # Off-junction turns remain catastrophic mistakes on straight track
+        hard_negatives.extend([int(C.Action.TURN_LEFT), int(C.Action.TURN_RIGHT)])
+
+    # Filter positives strictly to physically valid actions
+    positive_actions = [a for a in positive_actions if action_mask[a]]
+
+    # Last-resort safety fallback if somehow empty: pick NOOP (always valid in action_mask)
     if not positive_actions:
         positive_actions.append(int(C.Action.NOOP))
 
-    # Deduplicate and guarantee mathematical disjointness:
-    # An action can NEVER be simultaneously positive and hard negative.
+    # Deduplicate and guarantee disjoint positive / hard negative sets
     pos_set = set(positive_actions)
     hard_neg_set = set(hard_negatives) - pos_set
 
@@ -121,7 +199,7 @@ class EpisodeCollector:
         self.rng = np.random.default_rng(seed)
 
     def _get_policy(self, policy_type: str, seed: int) -> Any:
-        if policy_type == "rule_based":
+        if policy_type in {"rule_based", "curriculum_rule_based"}:
             return RuleBasedAgent()
         elif policy_type == "masked_random":
             return RandomAgent(masked=True, seed=seed)
@@ -137,10 +215,13 @@ class EpisodeCollector:
         num_episodes: int = 10,
         max_steps_per_episode: int = 1000,
         policy_type: str = "rule_based",
+        sim_config: dict[str, Any] | None = None,
     ) -> pd.DataFrame:
         """Run rollouts and collect structured transition tuples."""
         records = []
-        env = sim.TempleRunSimEnv()
+        if sim_config is None and policy_type == "curriculum_rule_based":
+            sim_config = {"curriculum_max_start_dist": 2600.0, "curriculum_deep_start_frac": 1.0}
+        env = sim.TempleRunSimEnv(config=sim_config)
 
         for ep_idx in range(num_episodes):
             ep_seed = self.seed + ep_idx * 100
@@ -212,33 +293,49 @@ class EpisodeCollector:
 
 def main():
     parser = argparse.ArgumentParser(description="Collect TempleRun transition datasets.")
-    parser.add_argument("--episodes", type=int, default=15, help="Number of episodes to collect.")
-    parser.add_argument("--steps", type=int, default=500, help="Max steps per episode.")
+    parser.add_argument("--episodes", type=int, default=180, help="Number of episodes to collect.")
+    parser.add_argument("--steps", type=int, default=2000, help="Max steps per episode.")
     parser.add_argument(
         "--policy",
-        choices=["rule_based", "masked_random", "random", "ppo", "mixed"],
-        default="rule_based",
+        choices=["rule_based", "curriculum_rule_based", "masked_random", "random", "ppo", "mixed"],
+        default="mixed",
         help="Collection policy.",
     )
+    parser.add_argument(
+        "--curriculum-episodes",
+        type=int,
+        default=0,
+        help="Optional supplemental deep-distance episodes (only added if > 0).",
+    )
     parser.add_argument("--seed", type=int, default=42, help="Base random seed.")
-    parser.add_argument("--out", type=str, default="data/processed/sample_dataset.parquet", help="Output file.")
+    parser.add_argument("--out", type=str, default="data/processed/train_pool.parquet", help="Output file.")
     args = parser.parse_args()
 
     collector = EpisodeCollector(seed=args.seed)
 
     if args.policy == "mixed":
-        # Collect balanced dataset across multiple policies
+        n_rb = max(1, round(args.episodes * 0.60))
+        n_ppo = max(1, round(args.episodes * 0.25))
+        n_mr = max(1, args.episodes - n_rb - n_ppo)
+        allocations = [("rule_based", n_rb), ("ppo", n_ppo), ("masked_random", n_mr)]
+        if args.curriculum_episodes > 0:
+            allocations.append(("curriculum_rule_based", args.curriculum_episodes))
+
         dfs = []
-        n_each = max(1, args.episodes // 3)
-        for pol in ["rule_based", "masked_random", "ppo"]:
-            print(f"Collecting {n_each} episodes with policy: {pol}...")
-            df_p = collector.collect_episodes(num_episodes=n_each, max_steps_per_episode=args.steps, policy_type=pol)
+        for idx_pol, (pol, n_ep) in enumerate(allocations):
+            print(f"Collecting {n_ep} episodes (max_steps={args.steps}) with policy: {pol}...")
+            collector_pol = EpisodeCollector(seed=args.seed + idx_pol * 50000)
+            df_p = collector_pol.collect_episodes(
+                num_episodes=n_ep,
+                max_steps_per_episode=args.steps,
+                policy_type=pol,
+            )
             dfs.append(df_p)
         df = pd.concat(dfs, ignore_index=True)
         # Re-index episode IDs monotonically
         df["episode_id"] = (df["policy_type"] + "_" + df["episode_id"].astype(str)).factorize()[0]
     else:
-        print(f"Collecting {args.episodes} episodes with policy: {args.policy}...")
+        print(f"Collecting {args.episodes} episodes (max_steps={args.steps}) with policy: {args.policy}...")
         df = collector.collect_episodes(
             num_episodes=args.episodes,
             max_steps_per_episode=args.steps,
@@ -247,11 +344,32 @@ def main():
 
     collector.save_dataset(df, args.out)
 
+    pos_counts = {C.Action(i).name: 0 for i in range(C.N_ACTIONS)}
+    for plist in df["positive_actions"]:
+        for p in plist:
+            pos_counts[C.Action(int(p)).name] += 1
+
+    obs_arr = np.array(df["obs"].tolist(), dtype=np.float32)
+    encounters = {
+        "must_jump": int((obs_arr[:, 6] > 0.5).sum()),
+        "next_must_jump": int((obs_arr[:, 15] > 0.5).sum()),
+        "must_slide": int((obs_arr[:, 7] > 0.5).sum()),
+        "next_must_slide": int((obs_arr[:, 16] > 0.5).sum()),
+        "is_turn": int((obs_arr[:, 11] > 0.5).sum()),
+        "next_is_turn": int((obs_arr[:, 12] > 0.5).sum()),
+        "narrow_offcenter": int(((obs_arr[:, 29] >= 0.10) & (obs_arr[:, 29] <= 0.90) & (np.abs(obs_arr[:, 29] - 0.5) > 0.05)).sum()),
+    }
+    ep_dist = df.groupby("episode_id")["raw_distance"].max()
+
     print("\nDataset Summary:")
-    print(f"  Total Transitions : {len(df)}")
-    print(f"  Episodes          : {df['episode_id'].nunique()}")
-    print(f"  Mean Steps/Episode: {len(df) / df['episode_id'].nunique():.1f}")
-    print(f"  Action Distribution:\n{df['action_name'].value_counts(normalize=True).round(3)}")
+    print(f"  Total Transitions   : {len(df)}")
+    print(f"  Episodes            : {df['episode_id'].nunique()}")
+    print(f"  Mean Steps/Episode  : {len(df) / df['episode_id'].nunique():.1f}")
+    print(f"  Distance (Mean/Max) : {ep_dist.mean():.1f}m / {ep_dist.max():.1f}m")
+    print(f"  Episodes >300m / >1600m: {int((ep_dist > 300).sum())} / {int((ep_dist > 1600).sum())}")
+    print(f"  Executed Actions:\n{df['action_name'].value_counts(normalize=True).round(3)}")
+    print(f"  Positive Labels     : {pos_counts}")
+    print(f"  Scenario Encounters : {encounters}")
 
 
 if __name__ == "__main__":

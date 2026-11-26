@@ -1,0 +1,512 @@
+{
+  "total_states_evaluated": 64,
+  "horizon_steps": 15,
+  "overall_pos_step1_survival": 1.0,
+  "overall_pos_horizon_survival": 1.0,
+  "overall_hard_neg_horizon_survival": 0.4482758620689655,
+  "total_discrepancies": 0,
+  "scenarios": {
+    "airborne_or_sliding": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.0,
+      "pos_mean_distance_gained": 22.16265178984662,
+      "hard_neg_mean_distance_gained": 0.0,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "clear_straight": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.0,
+      "pos_mean_distance_gained": 18.66714073396369,
+      "hard_neg_mean_distance_gained": 0.0,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "immediate_jump": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.0,
+      "pos_mean_distance_gained": 21.587756527678195,
+      "hard_neg_mean_distance_gained": 1.417471810184077,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "junction_turn": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.375,
+      "pos_mean_distance_gained": 22.1889067239019,
+      "hard_neg_mean_distance_gained": 8.121178475037354,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "lookahead_jump": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.0,
+      "pos_mean_distance_gained": 22.11696694924222,
+      "hard_neg_mean_distance_gained": 4.422573423331187,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "narrow_correction": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.75,
+      "pos_mean_distance_gained": 30.77000537222068,
+      "hard_neg_mean_distance_gained": 23.91221545723684,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "slide_window": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 0.5625,
+      "pos_mean_distance_gained": 23.74020956493481,
+      "hard_neg_mean_distance_gained": 14.763723664199084,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    },
+    "wall_recovery": {
+      "states": 8,
+      "pos_step1_survival_rate": 1.0,
+      "pos_horizon_survival_rate": 1.0,
+      "hard_neg_horizon_survival_rate": 1.0,
+      "pos_mean_distance_gained": 20.76148940766477,
+      "hard_neg_mean_distance_gained": 20.76148940766477,
+      "discrepancy_count": 0,
+      "discrepancies": []
+    }
+  },
+  "sample_comparisons": [
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 48.00099157279445,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.09
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.09
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.09
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 49.45576962039692,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.12
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.12
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.12
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 50.91942035931172,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.14
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.14
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.14
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 52.38712819415007,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.16
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.16
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.16
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 53.85601386452588,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.17
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.17
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.17
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 55.32607831565216,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.19
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.19
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.19
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 56.797322493500474,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.21
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.21
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.21
+        }
+      }
+    },
+    {
+      "scenario": "airborne_or_sliding",
+      "distance": 58.26974734480151,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.22
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.22
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 22.22
+        }
+      }
+    },
+    {
+      "scenario": "clear_straight",
+      "distance": 5.3,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.01
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.01
+        },
+        "JUMP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.01
+        },
+        "SLIDE": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.01
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.01
+        }
+      }
+    },
+    {
+      "scenario": "clear_straight",
+      "distance": 6.37,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.23
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.23
+        },
+        "JUMP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.23
+        },
+        "SLIDE": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.23
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.23
+        }
+      }
+    },
+    {
+      "scenario": "clear_straight",
+      "distance": 7.47195662,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.43
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.43
+        },
+        "JUMP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.43
+        },
+        "SLIDE": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.43
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.43
+        }
+      }
+    },
+    {
+      "scenario": "clear_straight",
+      "distance": 8.59961748011812,
+      "positive_actions": [
+        "NOOP"
+      ],
+      "hard_negatives": [
+        "TURN_LEFT",
+        "TURN_RIGHT"
+      ],
+      "outcomes": {
+        "STRAFE_LEFT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.62
+        },
+        "STRAFE_RIGHT": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.62
+        },
+        "JUMP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.62
+        },
+        "SLIDE": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.62
+        },
+        "NOOP": {
+          "step1": true,
+          "horizon": true,
+          "steps": 15,
+          "dist": 18.62
+        }
+      }
+    }
+  ]
+}

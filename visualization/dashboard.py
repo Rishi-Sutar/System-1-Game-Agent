@@ -12,7 +12,6 @@ if str(PROJECT_ROOT) not in sys.path:
 if str(SIM_SRC) not in sys.path:
     sys.path.insert(0, str(SIM_SRC))
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 import templerun_rl.constants as C
@@ -22,7 +21,6 @@ from agents.system1_agent import SystemOneAgent
 from baselines.ppo_adapter import PPOAgent
 from baselines.random_agent import RandomAgent
 from baselines.rule_based_agent import RuleBasedAgent
-
 
 st.set_page_config(
     page_title="System 1 Temple Run AI",
@@ -58,10 +56,14 @@ max_steps = st.sidebar.slider("Maximum Steps", min_value=50, max_value=2000, val
 
 @st.cache_resource
 def load_system1_agent():
-    ckpt_path = Path("checkpoints/stage2_hard_neg.pt")
-    if not ckpt_path.exists():
-        ckpt_path = Path("checkpoints/stage1_best.pt")
-    return SystemOneAgent(checkpoint_path=ckpt_path)
+    for candidate in (
+        Path("checkpoints/stage3_feedback.pt"),
+        Path("checkpoints/stage2_hard_neg.pt"),
+        Path("checkpoints/stage1_best.pt"),
+    ):
+        if candidate.exists():
+            return SystemOneAgent(checkpoint_path=candidate)
+    return SystemOneAgent()
 
 
 def get_agent(choice: str, seed: int):

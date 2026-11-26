@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import templerun_rl.constants as C
 import torch
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
@@ -125,6 +126,8 @@ class ContrastiveTrainer:
         avoided_hard_negs = 0
         valid_actions = 0
         total_samples = 0
+        per_action_hits = [0] * C.N_ACTIONS
+        per_action_totals = [0] * C.N_ACTIONS
 
         for batch in dataloader:
             states = batch["state"].to(self.device)
@@ -157,7 +160,25 @@ class ContrastiveTrainer:
             is_valid = action_masks.gather(1, chosen_actions.unsqueeze(1)).squeeze(1)
             valid_actions += int(is_valid.sum().item())
 
+            for act_id in range(C.N_ACTIONS):
+                has_pos = pos_masks[:, act_id]
+                cnt = int(has_pos.sum().item())
+                if cnt > 0:
+                    per_action_totals[act_id] += cnt
+                    per_action_hits[act_id] += int(((chosen_actions == act_id) & has_pos).sum().item())
+
             total_samples += batch_size
+
+        per_action_acc = {
+            C.Action(a).name: (per_action_hits[a] / per_action_totals[a] if per_action_totals[a] > 0 else 0.0)
+            for a in range(C.N_ACTIONS)
+        }
+        rare_vals = [
+            per_action_acc[C.Action(a).name]
+            for a in range(C.N_ACTIONS)
+            if a != int(C.Action.NOOP) and per_action_totals[a] > 0
+        ]
+        macro_rare_recall = float(sum(rare_vals) / len(rare_vals)) if rare_vals else 0.0
 
         return {
             "loss_total": total_loss / total_samples,
@@ -166,6 +187,8 @@ class ContrastiveTrainer:
             "accuracy_top1": correct_top1 / total_samples,
             "avoidance_hard_neg": avoided_hard_negs / total_samples,
             "validity_rate": valid_actions / total_samples,
+            "macro_rare_recall": macro_rare_recall,
+            "per_action_acc": per_action_acc,
         }
 
     def fit(
@@ -174,12 +197,16 @@ class ContrastiveTrainer:
         val_loader: DataLoader,
         epochs: int = 10,
         checkpoint_dir: str | Path | None = None,
+        early_stopping_patience: int | None = None,
+        min_delta: float = 1e-4,
         verbose: bool = True,
     ) -> list[dict[str, Any]]:
-        """Run full training loop with learning rate scheduling and checkpointing."""
+        """Run training loop with cosine LR scheduling, checkpointing, and early stopping."""
         self.scheduler = CosineAnnealingLR(self.optimizer, T_max=epochs, eta_min=1e-5)
         history = []
         best_val_loss = float("inf")
+        epochs_without_improvement = 0
+        ckpt_path: Path | None = None
 
         if checkpoint_dir:
             ckpt_path = Path(checkpoint_dir)
@@ -195,6 +222,8 @@ class ContrastiveTrainer:
                 "train_acc": train_metrics["accuracy_top1"],
                 "val_loss": val_metrics["loss_total"],
                 "val_acc": val_metrics["accuracy_top1"],
+                "val_macro_rare_recall": val_metrics["macro_rare_recall"],
+                "val_per_action_acc": val_metrics["per_action_acc"],
                 "val_avoid_hard_neg": val_metrics["avoidance_hard_neg"],
                 "tau": train_metrics["temperature"],
                 "epoch_time": train_metrics["time_sec"],
@@ -206,17 +235,30 @@ class ContrastiveTrainer:
                     f"Epoch {epoch:02d}/{epochs:02d} [{train_metrics['time_sec']:.2f}s] | "
                     f"Train Loss: {train_metrics['loss_total']:.4f} (Acc: {train_metrics['accuracy_top1']*100:.1f}%) | "
                     f"Val Loss: {val_metrics['loss_total']:.4f} (Acc: {val_metrics['accuracy_top1']*100:.1f}%, "
+                    f"RareRec: {val_metrics['macro_rare_recall']*100:.1f}%, "
                     f"AvoidHard: {val_metrics['avoidance_hard_neg']*100:.1f}%) | "
                     f"tau: {train_metrics['temperature']:.3f}"
                 )
 
-            # Checkpoint best model
-            if checkpoint_dir and val_metrics["loss_total"] < best_val_loss:
+            if val_metrics["loss_total"] < best_val_loss - min_delta:
                 best_val_loss = val_metrics["loss_total"]
-                self.save_checkpoint(Path(checkpoint_dir) / "best_model.pt", epoch=epoch, val_loss=best_val_loss)
+                epochs_without_improvement = 0
+                if ckpt_path is not None:
+                    self.save_checkpoint(ckpt_path / "best_model.pt", epoch=epoch, val_loss=best_val_loss)
+            else:
+                epochs_without_improvement += 1
 
-        if checkpoint_dir:
-            self.save_checkpoint(Path(checkpoint_dir) / "final_model.pt", epoch=epochs, val_loss=val_metrics["loss_total"])
+            if early_stopping_patience is not None and epochs_without_improvement >= early_stopping_patience:
+                if verbose:
+                    print(f"Early stopping triggered at epoch {epoch} (best val_loss={best_val_loss:.4f}).")
+                break
+
+        if ckpt_path is not None:
+            self.save_checkpoint(ckpt_path / "final_model.pt", epoch=history[-1]["epoch"], val_loss=val_metrics["loss_total"])
+            best_file = ckpt_path / "best_model.pt"
+            if best_file.exists():
+                best_ckpt = torch.load(str(best_file), map_location=self.device)
+                self.model.load_state_dict(best_ckpt["model_state_dict"])
 
         return history
 

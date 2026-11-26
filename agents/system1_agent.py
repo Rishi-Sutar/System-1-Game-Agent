@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import templerun_rl.constants as C
 import torch
 
-import templerun_rl.constants as C
 from game.action_controller import compute_action_mask
 from models.contrastive_model import SystemOneContrastiveModel
 from models.inference import DecisionOutput, SystemOneInferenceEngine
@@ -32,10 +32,13 @@ class SystemOneAgent:
         self.device = device
 
         if checkpoint_path is None:
-            # Prefer Stage 2 hard negative checkpoint, then fallback to Stage 1
+            # Prefer Stage 3 active feedback checkpoint when promoted, then Stage 2 / Stage 1
+            default_stage3 = Path("checkpoints/stage3_feedback.pt")
             default_stage2 = Path("checkpoints/stage2_hard_neg.pt")
             default_stage1 = Path("checkpoints/stage1_best.pt")
-            if default_stage2.exists():
+            if default_stage3.exists():
+                checkpoint_path = default_stage3
+            elif default_stage2.exists():
                 checkpoint_path = default_stage2
             elif default_stage1.exists():
                 checkpoint_path = default_stage1

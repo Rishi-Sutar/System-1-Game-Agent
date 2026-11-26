@@ -71,9 +71,14 @@ def evaluate_checkpoint(
         "must_jump": {"total": 0, "correct": 0, "hard_neg": 0},
         "must_slide": {"total": 0, "correct": 0, "hard_neg": 0},
         "straight_track": {"total": 0, "correct": 0, "hard_neg": 0},
+        "approach_jump": {"total": 0, "correct": 0, "hard_neg": 0},
+        "approach_slide": {"total": 0, "correct": 0, "hard_neg": 0},
+        "lane_correction": {"total": 0, "correct": 0, "hard_neg": 0},
     }
 
     action_counts = {C.Action(i).name: 0 for i in range(C.N_ACTIONS)}
+    per_action_pos_hits = [0] * C.N_ACTIONS
+    per_action_pos_totals = [0] * C.N_ACTIONS
 
     with torch.no_grad():
         for batch in test_loader:
@@ -99,6 +104,13 @@ def evaluate_checkpoint(
             is_valid = action_masks.gather(1, chosen_actions.unsqueeze(1)).squeeze(1)
             valid_selections += int(is_valid.sum().item())
 
+            for act_id in range(C.N_ACTIONS):
+                has_p = pos_masks[:, act_id]
+                cnt_p = int(has_p.sum().item())
+                if cnt_p > 0:
+                    per_action_pos_totals[act_id] += cnt_p
+                    per_action_pos_hits[act_id] += int(((chosen_actions == act_id) & has_p).sum().item())
+
             total_samples += b_size
 
             # Per-sample category breakdown
@@ -110,6 +122,15 @@ def evaluate_checkpoint(
                 is_turn = bool(st[11] > 0.5)
                 must_jump = bool(st[6] > 0.5)
                 must_slide = bool(st[7] > 0.5)
+                next_jump = bool(st[15] > 0.5)
+                next_slide = bool(st[16] > 0.5)
+                lane_norm = float(st[28])
+                narrow_norm = float(st[29])
+                needs_lane_corr = (
+                    ((0.10 <= narrow_norm <= 0.90) and abs(narrow_norm - 0.5) > 0.05 and abs(lane_norm - narrow_norm) > 0.06)
+                    or lane_norm < 0.25
+                    or lane_norm > 0.75
+                )
 
                 if is_turn:
                     cat = "junction_turn"
@@ -126,7 +147,26 @@ def evaluate_checkpoint(
                 if bool(is_hard[i].item()):
                     categories[cat]["hard_neg"] += 1
 
+                if next_jump and not must_jump:
+                    categories["approach_jump"]["total"] += 1
+                    categories["approach_jump"]["correct"] += int(bool(is_pos[i].item()))
+                    categories["approach_jump"]["hard_neg"] += int(bool(is_hard[i].item()))
+                if next_slide and not must_slide:
+                    categories["approach_slide"]["total"] += 1
+                    categories["approach_slide"]["correct"] += int(bool(is_pos[i].item()))
+                    categories["approach_slide"]["hard_neg"] += int(bool(is_hard[i].item()))
+                if needs_lane_corr and not (is_turn or must_jump or must_slide):
+                    categories["lane_correction"]["total"] += 1
+                    categories["lane_correction"]["correct"] += int(bool(is_pos[i].item()))
+                    categories["lane_correction"]["hard_neg"] += int(bool(is_hard[i].item()))
+
     # Aggregate rates
+    per_action_recall = {
+        C.Action(a).name: (per_action_pos_hits[a] / per_action_pos_totals[a] if per_action_pos_totals[a] > 0 else 0.0)
+        for a in range(C.N_ACTIONS)
+    }
+    positive_label_counts = {C.Action(a).name: int(per_action_pos_totals[a]) for a in range(C.N_ACTIONS)}
+
     results = {
         "checkpoint": str(ckpt_file),
         "total_test_samples": total_samples,
@@ -136,6 +176,8 @@ def evaluate_checkpoint(
         "validity_rate": valid_selections / total_samples if total_samples > 0 else 0.0,
         "temperature": float(model.temperature.item()),
         "action_distribution": {k: v / total_samples for k, v in action_counts.items()},
+        "positive_label_counts": positive_label_counts,
+        "per_action_recall": per_action_recall,
         "scenario_breakdown": {},
     }
 
@@ -208,6 +250,11 @@ def print_evaluation_report(results: dict[str, Any]):
             f"Acc: {info['accuracy']*100:>5.1f}% | "
             f"Hard Neg: {info['hard_neg_rate']*100:>4.1f}%"
         )
+    print("-" * 70)
+    print("Per-Action Positive Recall (Test Counts):")
+    for act_name, rec in results.get("per_action_recall", {}).items():
+        cnt = results.get("positive_label_counts", {}).get(act_name, 0)
+        print(f"  - {act_name:<14}: {rec*100:>5.1f}% (n={cnt})")
     print("-" * 70)
     if "latency_cpu_ms" in results:
         lat = results["latency_cpu_ms"]

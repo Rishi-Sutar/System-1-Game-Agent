@@ -71,6 +71,33 @@ def analyze_dataset(
     ep_distances = ep_grouped["raw_distance"].max()
     ep_outcomes = ep_grouped["outcome"].last().value_counts()
 
+    # 3b. Contrastive Positive Label & Scenario Encounter Metrics
+    pos_counts = {C.Action(i).name: 0 for i in range(C.N_ACTIONS)}
+    pos_hard_overlap = 0
+    invalid_positives = 0
+    for idx_row, plist in enumerate(df["positive_actions"]):
+        pset = {int(a) for a in plist}
+        for a in pset:
+            pos_counts[C.Action(a).name] += 1
+            if not bool(mask_arrays[idx_row, a]):
+                invalid_positives += 1
+        hset = {int(a) for a in df["hard_negatives"].iloc[idx_row]}
+        if pset.intersection(hset):
+            pos_hard_overlap += 1
+
+    encounters = {
+        "must_jump": int((obs_arrays[:, 6] > 0.5).sum()),
+        "next_must_jump": int((obs_arrays[:, 15] > 0.5).sum()),
+        "must_slide": int((obs_arrays[:, 7] > 0.5).sum()),
+        "next_must_slide": int((obs_arrays[:, 16] > 0.5).sum()),
+        "is_turn": int((obs_arrays[:, 11] > 0.5).sum()),
+        "next_is_turn": int((obs_arrays[:, 12] > 0.5).sum()),
+        "narrow_offcenter": int(
+            ((obs_arrays[:, 29] >= 0.10) & (obs_arrays[:, 29] <= 0.90) & (np.abs(obs_arrays[:, 29] - 0.5) > 0.05)).sum()
+        ),
+        "wall_edge": int(((obs_arrays[:, 28] < 0.25) | (obs_arrays[:, 28] > 0.75)).sum()),
+    }
+
     # 4. Observation Feature Statistics
     feature_stats = []
     for feat_idx in range(O.OBS_LEN):
@@ -132,16 +159,24 @@ def analyze_dataset(
 
 ## 2. Action Distribution & Policy Behavior
 
-| Action ID | Action Name | Step Count | Proportion |
+| Action ID | Action Name | Executed Count (%) | Positive Target Count (%) |
 |:---:|---|:---:|:---:|
 """
     for act_id in range(C.N_ACTIONS):
         act_name = C.Action(act_id).name
         cnt = int(action_counts.get(act_name, 0))
         prop = float(action_props.get(act_name, 0.0)) * 100.0
-        report_content += f"| `{act_id}` | `{act_name}` | `{cnt:,}` | `{prop:.2f}%` |\n"
+        pos_cnt = int(pos_counts.get(act_name, 0))
+        pos_prop = (pos_cnt / len(df)) * 100.0
+        report_content += f"| `{act_id}` | `{act_name}` | `{cnt:,}` ({prop:.2f}%) | `{pos_cnt:,}` ({pos_prop:.2f}%) |\n"
 
     report_content += f"""
+- **Positive / Hard-Negative Overlap Count:** `{pos_hard_overlap}`
+- **Invalid Masked Positives Count:** `{invalid_positives}`
+- **Episodes > 300 m (Slide Zone) / > 1600 m (Narrow Zone):** `{int((ep_distances > 300).sum())}` / `{int((ep_distances > 1600).sum())}`
+- **Episode Length P90 / Max:** `{np.percentile(ep_lengths, 90):.1f}` / `{int(ep_lengths.max())}` steps
+- **Scenario Encounters:** `{encounters}`
+
 ![Action Distribution](figures/action_distribution.png)
 
 ---
@@ -188,7 +223,12 @@ def analyze_dataset(
         "total_episodes": len(ep_grouped),
         "mean_steps": float(ep_lengths.mean()),
         "mean_dist": float(ep_distances.mean()),
+        "max_dist": float(ep_distances.max()),
         "action_props": action_props.to_dict(),
+        "positive_counts": pos_counts,
+        "encounters": encounters,
+        "pos_hard_overlap": pos_hard_overlap,
+        "invalid_positives": invalid_positives,
         "validity_rate": validity_rate,
         "total_nulls": total_nulls,
     }
