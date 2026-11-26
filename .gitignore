@@ -18,7 +18,7 @@ build/
 # Data and Models
 data/raw/
 data/processed/*.parquet
-data/splits/train_stage4.parquet
+data/splits/train_stage*.parquet
 checkpoints/*.pt
 checkpoints/*.pth
 checkpoints/stage*/
