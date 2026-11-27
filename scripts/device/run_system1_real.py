@@ -33,6 +33,26 @@ def main():
     p.add_argument("--step-dt", type=float, default=0.1, help="Control interval (0.1 = 10Hz, 0.05 = 20Hz)")
     p.add_argument("--max-steps", type=int, default=15000, help="Max episode steps (~15-20km)")
     p.add_argument("--turn-cooldown", type=int, default=3, help="Cooldown steps after a turn")
+    p.add_argument(
+        "--turn-approach",
+        dest="turn_approach",
+        action="store_true",
+        default=True,
+        help="Enable proactive turn buffering on straight approaches (default: True)",
+    )
+    p.add_argument(
+        "--no-turn-approach",
+        dest="turn_approach",
+        action="store_false",
+        help="Disable proactive turn buffering on straight approaches",
+    )
+    p.add_argument(
+        "--auto-restart",
+        action="store_true",
+        default=True,
+        help="Automatically send RunAgainClicked on episode termination (default: True)",
+    )
+    p.add_argument("--log-dir", default=None, help="Directory to save telemetry logs")
     args = p.parse_args()
 
     ckpt_path = Path(args.checkpoint)
@@ -43,7 +63,8 @@ def main():
     print("      SYSTEM 1 GAME AGENT — REAL-DEVICE EXECUTION")
     print("=================================================================")
     print(f"Loading checkpoint: {ckpt_path}")
-    agent = SystemOneAgent(checkpoint_path=ckpt_path, allow_approach_turn=True)
+    print(f"Turn approach buffering: {args.turn_approach}")
+    agent = SystemOneAgent(checkpoint_path=ckpt_path, allow_approach_turn=args.turn_approach)
 
     ports = C.device_ports(args.device_index)
     print(f"Connecting to phone at 127.0.0.1 (state={ports['state_port']}, action={ports['action_port']})...")
@@ -71,8 +92,9 @@ def main():
     runner = DeviceSystemOneBridge(
         agent=agent,
         env=env,
+        log_dir=args.log_dir,
         max_steps_per_episode=args.max_steps,
-        allow_approach_turn=True,
+        allow_approach_turn=args.turn_approach,
     )
 
     all_dists: list[float] = []
