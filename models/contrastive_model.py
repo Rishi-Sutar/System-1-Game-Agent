@@ -91,6 +91,8 @@ class SystemOneContrastiveModel(nn.Module):
         """
         if states.ndim == 1:
             states = states.unsqueeze(0)
+        if states.shape[-1] != self.state_dim:
+            raise ValueError(f"Expected state feature dim {self.state_dim}, got {states.shape[-1]}")
 
         # 1. Forward through dual encoders
         z_s = self.state_encoder(states)       # (B, d)
@@ -104,12 +106,16 @@ class SystemOneContrastiveModel(nn.Module):
         tau = self.temperature
         logits = cosine_sim / tau
 
-        # 4. Action masking
+        # 4. Action masking (reject all-invalid masks explicitly so softmax never emits illegal actions)
         if action_mask is not None:
             if action_mask.ndim == 1:
                 action_mask = action_mask.unsqueeze(0)
             # Ensure boolean mask
             bool_mask = action_mask.bool()
+            if bool_mask.shape[-1] != self.num_actions:
+                raise ValueError(f"Expected action_mask width {self.num_actions}, got {bool_mask.shape[-1]}")
+            if not bool_mask.any(dim=-1).all():
+                raise ValueError("action_mask contains at least one sample with no valid actions (all False).")
             # Replace invalid action logits with large negative value (-1e9)
             masked_logits = torch.where(
                 bool_mask,

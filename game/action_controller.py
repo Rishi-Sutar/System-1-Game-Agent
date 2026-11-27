@@ -4,23 +4,36 @@ from __future__ import annotations
 
 import numpy as np
 import templerun_rl.constants as C
+import templerun_rl.obs as O
 
 
-def compute_action_mask(obs: np.ndarray) -> np.ndarray:
-    """Compute boolean validity mask for the 7 actions given observation vector.
+def compute_action_mask(obs: np.ndarray, allow_approach_turn: bool = False) -> np.ndarray:
+    """Compute boolean validity mask for the 7 actions given a 39- or 67-dim observation vector.
+
+    Args:
+        obs: Normalized observation array with at least ``OBS_LEN`` (39) prefix features.
+        allow_approach_turn: When True (World B / Frida ``turn_approach_buffer`` mode),
+            unlocks TURN_LEFT / TURN_RIGHT on the approach cell (``next_is_turn=True``)
+            when not already on a junction cell. Default False preserves World A / legacy tests.
 
     True indicates the action is physically valid in the current state; False indicates
     the action is physically impossible or immediately invalid.
     """
+    if obs.ndim != 1 or obs.shape[0] < O.OBS_LEN:
+        raise ValueError(f"Expected 1D observation of length >= {O.OBS_LEN}, got shape {obs.shape}")
+
     mask = np.ones(C.N_ACTIONS, dtype=bool)
 
-    # Observation features
+    # Observation features (identical prefix in 39-dim and 67-dim vectors)
     is_jumping = bool(obs[1] > 0.5)
     is_sliding = bool(obs[2] > 0.5)
     is_on_ground = bool(obs[3] > 0.5)
     can_tl = bool(obs[9] > 0.5)
     can_tr = bool(obs[10] > 0.5)
     is_turn = bool(obs[11] > 0.5)
+    next_is_turn = bool(obs[12] > 0.5)
+    next_tl = bool(obs[13] > 0.5)
+    next_tr = bool(obs[14] > 0.5)
     lane_norm = float(obs[28])
 
     # 1. JUMP precondition: must be grounded and not sliding
@@ -31,10 +44,17 @@ def compute_action_mask(obs: np.ndarray) -> np.ndarray:
     if is_jumping or is_sliding or not is_on_ground:
         mask[int(C.Action.SLIDE)] = False
 
-    # 3. TURN preconditions: must be at junction with corresponding branch available
-    if not is_turn or not can_tl:
+    # 3. TURN preconditions: active junction branch, plus optional approach-buffer pre-swipe
+    if allow_approach_turn:
+        allow_tl = (is_turn and can_tl) or (not is_turn and next_is_turn and next_tl)
+        allow_tr = (is_turn and can_tr) or (not is_turn and next_is_turn and next_tr)
+    else:
+        allow_tl = is_turn and can_tl
+        allow_tr = is_turn and can_tr
+
+    if not allow_tl:
         mask[int(C.Action.TURN_LEFT)] = False
-    if not is_turn or not can_tr:
+    if not allow_tr:
         mask[int(C.Action.TURN_RIGHT)] = False
 
     # 4. STRAFE preconditions: prevent steering past outer physical wall limits
@@ -53,12 +73,13 @@ def compute_action_mask(obs: np.ndarray) -> np.ndarray:
 class ActionController:
     """Manages action masking, safety validation, and random sampling."""
 
-    def __init__(self):
+    def __init__(self, allow_approach_turn: bool = False):
+        self.allow_approach_turn = allow_approach_turn
         self.action_names = [a.name for a in C.Action if a.value < C.N_ACTIONS]
 
     def get_valid_actions(self, obs: np.ndarray) -> list[int]:
         """Return list of valid integer action indices."""
-        mask = compute_action_mask(obs)
+        mask = compute_action_mask(obs, allow_approach_turn=self.allow_approach_turn)
         return [i for i, valid in enumerate(mask) if valid]
 
     def sample_masked_action(self, obs: np.ndarray, rng: np.random.Generator | None = None) -> int:

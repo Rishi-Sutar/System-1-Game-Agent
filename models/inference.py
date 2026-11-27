@@ -74,39 +74,73 @@ class SystemOneInferenceEngine:
         """
         t0 = time.perf_counter()
 
-        # 1. Convert input observation to float tensor
+        # 1. Convert and validate input observation
         if isinstance(obs, np.ndarray):
-            state_tensor = torch.from_numpy(obs).float()
+            obs_arr = obs if obs.dtype == np.float32 else obs.astype(np.float32, copy=False)
+            if obs_arr.ndim == 0 or obs_arr.shape[-1] != self.model.state_dim:
+                raise ValueError(
+                    f"Expected state observation dim {self.model.state_dim}, got shape {obs_arr.shape}"
+                )
+            if not np.isfinite(obs_arr).all():
+                raise ValueError("Observation tensor contains NaN or Inf values.")
+            state_tensor = torch.from_numpy(obs_arr)
         else:
-            state_tensor = obs.float()
+            state_tensor = obs if obs.dtype == torch.float32 else obs.float()
+            if state_tensor.ndim == 0 or state_tensor.shape[-1] != self.model.state_dim:
+                raise ValueError(
+                    f"Expected state observation dim {self.model.state_dim}, got shape {tuple(state_tensor.shape)}"
+                )
+            if not torch.isfinite(state_tensor).all():
+                raise ValueError("Observation tensor contains NaN or Inf values.")
 
         if state_tensor.ndim == 1:
             state_tensor = state_tensor.unsqueeze(0)
 
-        # 2. State Encoder forward pass
+        # 2. Validate action mask explicitly before forward computation
+        if action_mask is not None:
+            if isinstance(action_mask, np.ndarray):
+                mask_arr = action_mask if action_mask.dtype == np.bool_ else action_mask.astype(np.bool_)
+                if mask_arr.shape[-1] != self.model.num_actions:
+                    raise ValueError(
+                        f"Expected action_mask width {self.model.num_actions}, got {mask_arr.shape[-1]}"
+                    )
+                flat_mask = mask_arr.reshape(-1, self.model.num_actions)
+                if not flat_mask.any(axis=-1).all():
+                    raise ValueError(
+                        "All actions in action_mask are False (no physically valid action available)."
+                    )
+                mask_t = torch.from_numpy(flat_mask)
+                valid_actions = np.flatnonzero(flat_mask[0]).tolist()
+            else:
+                mask_t = action_mask if action_mask.dtype == torch.bool else action_mask.bool()
+                if mask_t.ndim == 1:
+                    mask_t = mask_t.unsqueeze(0)
+                if mask_t.shape[-1] != self.model.num_actions:
+                    raise ValueError(
+                        f"Expected action_mask width {self.model.num_actions}, got {mask_t.shape[-1]}"
+                    )
+                if not mask_t.any(dim=-1).all():
+                    raise ValueError(
+                        "All actions in action_mask are False (no physically valid action available)."
+                    )
+                valid_actions = [i for i, v in enumerate(mask_t[0].tolist()) if v]
+        else:
+            mask_t = None
+            valid_actions = list(range(self.model.num_actions))
+
+        # 3. State Encoder forward pass
         z_s = self.model.state_encoder(state_tensor)  # (1, d)
 
-        # 3. Retrieve or compute action embeddings
+        # 4. Retrieve or compute action embeddings
         z_a = self._cached_z_a if self._cached_z_a is not None else self.model.action_encoder()
         tau = self._cached_tau
 
-        # 4. Compute cosine similarity & temperature scaling
+        # 5. Compute cosine similarity & temperature scaling
         cosine_sim = torch.matmul(z_s, z_a.T)  # (1, num_actions)
         logits = cosine_sim / tau
 
-        # 5. Action masking
-        if action_mask is not None:
-            if isinstance(action_mask, np.ndarray):
-                mask_t = torch.from_numpy(action_mask).bool()
-            else:
-                mask_t = action_mask.bool()
-            if mask_t.ndim == 1:
-                mask_t = mask_t.unsqueeze(0)
-            masked_logits = torch.where(mask_t, logits, self._neg_inf)
-            valid_actions = [i for i, v in enumerate(mask_t[0].tolist()) if v]
-        else:
-            masked_logits = logits
-            valid_actions = list(range(self.model.num_actions))
+        # 6. Action masking
+        masked_logits = torch.where(mask_t, logits, self._neg_inf) if mask_t is not None else logits
 
         # 6. Softmax probabilities
         probabilities_t = F.softmax(masked_logits, dim=-1)[0]

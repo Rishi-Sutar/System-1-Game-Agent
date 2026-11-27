@@ -1,0 +1,1086 @@
+{
+  "encoder_benchmarks_1thread": [
+    {
+      "name": "legacy_39_d32",
+      "state_dim": 39,
+      "state_hidden_dims": [
+        128,
+        64
+      ],
+      "embedding_dim": 32,
+      "total_params": 17617,
+      "state_encoder_params": 15840,
+      "mean_ms": 2.1352,
+      "median_ms": 1.4704,
+      "p95_ms": 5.6093,
+      "p99_ms": 12.753,
+      "fps": 468.3
+    },
+    {
+      "name": "compact_67_d32",
+      "state_dim": 67,
+      "state_hidden_dims": [
+        128,
+        64
+      ],
+      "embedding_dim": 32,
+      "total_params": 21201,
+      "state_encoder_params": 19424,
+      "mean_ms": 1.4261,
+      "median_ms": 1.2086,
+      "p95_ms": 2.9586,
+      "p99_ms": 4.7655,
+      "fps": 701.2
+    },
+    {
+      "name": "proposed_67_d64",
+      "state_dim": 67,
+      "state_hidden_dims": [
+        256,
+        128
+      ],
+      "embedding_dim": 64,
+      "total_params": 64817,
+      "state_encoder_params": 59328,
+      "mean_ms": 1.4225,
+      "median_ms": 1.2193,
+      "p95_ms": 2.8082,
+      "p99_ms": 4.7287,
+      "fps": 703.0
+    }
+  ],
+  "world_a_stage5c": {
+    "checkpoint": "checkpoints/stage5_candidate_c.pt",
+    "episodes": 40,
+    "mean_dist": 1860.0,
+    "median_dist": 1885.9,
+    "max_dist": 4420.0,
+    "death_types": {
+      "4": 8,
+      "1": 32
+    },
+    "mechanisms": {
+      "premature_turn_wait_noop_recoverable": {
+        "count": 19,
+        "pct": 47.5
+      },
+      "narrow_noop_decay_recoverable": {
+        "count": 12,
+        "pct": 30.0
+      },
+      "jump_or_crevasse_timing_recoverable": {
+        "count": 8,
+        "pct": 20.0
+      },
+      "premature_turn_multi_step_recoverable": {
+        "count": 1,
+        "pct": 2.5
+      }
+    },
+    "sample_traces": [
+      {
+        "seed": 10000,
+        "dist_m": 1353.7,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 787,
+          "vel": 146.8,
+          "cp": 0.96,
+          "lane": 0.0,
+          "path_level": 2,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "NOOP"
+          ],
+          "t-6": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT"
+          ]
+        }
+      },
+      {
+        "seed": 10017,
+        "dist_m": 3127.4,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 1680,
+          "vel": 202.5,
+          "cp": 0.228,
+          "lane": -0.0,
+          "path_level": 2,
+          "is_turn": true,
+          "can_tl": false,
+          "can_tr": true,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_RIGHT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_LEFT"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10034,
+        "dist_m": 2501.4,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 1355,
+          "vel": 164.0,
+          "cp": 0.73,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-4": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10051,
+        "dist_m": 1696.3,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 936,
+          "vel": 188.0,
+          "cp": 0.233,
+          "lane": -0.0,
+          "path_level": 3,
+          "is_turn": true,
+          "can_tl": true,
+          "can_tr": true,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_RIGHT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "JUMP",
+            "SLIDE",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "SLIDE"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10068,
+        "dist_m": 2027.5,
+        "death_type": 1,
+        "mechanism": "narrow_noop_decay_recoverable",
+        "fatal_state": {
+          "step": 1108,
+          "vel": 168.1,
+          "cp": 0.863,
+          "lane": 2.69,
+          "path_level": 1,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.78,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_RIGHT"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "JUMP"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "NOOP"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10085,
+        "dist_m": 1469.8,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 837,
+          "vel": 167.4,
+          "cp": 0.998,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10102,
+        "dist_m": 1232.2,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 719,
+          "vel": 165.7,
+          "cp": 0.26,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": true,
+          "can_tl": true,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_LEFT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_LEFT",
+            "JUMP",
+            "SLIDE",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10119,
+        "dist_m": 2252.7,
+        "death_type": 1,
+        "mechanism": "narrow_noop_decay_recoverable",
+        "fatal_state": {
+          "step": 1228,
+          "vel": 150.3,
+          "cp": 0.991,
+          "lane": 2.69,
+          "path_level": 2,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.78,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_RIGHT"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "JUMP"
+          ],
+          "t-2": [
+            "NOOP"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10136,
+        "dist_m": 1886.9,
+        "death_type": 1,
+        "mechanism": "narrow_noop_decay_recoverable",
+        "fatal_state": {
+          "step": 1058,
+          "vel": 189.9,
+          "cp": 0.968,
+          "lane": -2.68,
+          "path_level": 2,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.22,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_LEFT"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "JUMP",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ],
+          "t-3": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10153,
+        "dist_m": 641.0,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 406,
+          "vel": 148.9,
+          "cp": 0.893,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10170,
+        "dist_m": 1180.9,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 677,
+          "vel": 182.4,
+          "cp": 0.245,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": true,
+          "can_tl": false,
+          "can_tr": true,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_RIGHT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_RIGHT",
+            "JUMP",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_LEFT"
+          ],
+          "t-2": [
+            "STRAFE_LEFT"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT"
+          ]
+        }
+      },
+      {
+        "seed": 10187,
+        "dist_m": 648.0,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 438,
+          "vel": 156.5,
+          "cp": 0.983,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      }
+    ]
+  },
+  "world_a_stage3": {
+    "checkpoint": "checkpoints/stage3_feedback.pt",
+    "episodes": 40,
+    "mean_dist": 1766.5,
+    "median_dist": 1876.5,
+    "max_dist": 3491.5,
+    "death_types": {
+      "4": 7,
+      "1": 33
+    },
+    "mechanisms": {
+      "premature_turn_wait_noop_recoverable": {
+        "count": 21,
+        "pct": 52.5
+      },
+      "narrow_noop_decay_recoverable": {
+        "count": 11,
+        "pct": 27.5
+      },
+      "jump_or_crevasse_timing_recoverable": {
+        "count": 7,
+        "pct": 17.5
+      },
+      "premature_turn_multi_step_recoverable": {
+        "count": 1,
+        "pct": 2.5
+      }
+    },
+    "sample_traces": [
+      {
+        "seed": 10000,
+        "dist_m": 1353.7,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 787,
+          "vel": 146.8,
+          "cp": 0.96,
+          "lane": 0.0,
+          "path_level": 2,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "NOOP"
+          ],
+          "t-6": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT"
+          ]
+        }
+      },
+      {
+        "seed": 10017,
+        "dist_m": 1771.3,
+        "death_type": 1,
+        "mechanism": "narrow_noop_decay_recoverable",
+        "fatal_state": {
+          "step": 1021,
+          "vel": 170.0,
+          "cp": 1.0,
+          "lane": -2.69,
+          "path_level": 2,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.22,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_LEFT"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "JUMP",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ],
+          "t-3": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10034,
+        "dist_m": 2501.4,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 1355,
+          "vel": 164.0,
+          "cp": 0.73,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-4": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10051,
+        "dist_m": 1349.6,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 762,
+          "vel": 184.5,
+          "cp": 0.23,
+          "lane": -0.0,
+          "path_level": 2,
+          "is_turn": true,
+          "can_tl": false,
+          "can_tr": true,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_RIGHT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_RIGHT",
+            "JUMP",
+            "SLIDE",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10068,
+        "dist_m": 2126.2,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 1162,
+          "vel": 173.5,
+          "cp": 0.238,
+          "lane": -0.0,
+          "path_level": 1,
+          "is_turn": true,
+          "can_tl": true,
+          "can_tr": true,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_LEFT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "JUMP",
+            "SLIDE",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10085,
+        "dist_m": 1469.8,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 837,
+          "vel": 167.4,
+          "cp": 0.998,
+          "lane": -0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10102,
+        "dist_m": 1232.2,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 719,
+          "vel": 165.7,
+          "cp": 0.26,
+          "lane": -0.0,
+          "path_level": 3,
+          "is_turn": true,
+          "can_tl": true,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_LEFT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_LEFT",
+            "JUMP",
+            "SLIDE",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10119,
+        "dist_m": 3491.5,
+        "death_type": 1,
+        "mechanism": "narrow_noop_decay_recoverable",
+        "fatal_state": {
+          "step": 1880,
+          "vel": 184.6,
+          "cp": 0.992,
+          "lane": -2.69,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.22,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_LEFT"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "JUMP"
+          ],
+          "t-2": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ],
+          "t-3": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10136,
+        "dist_m": 1886.9,
+        "death_type": 1,
+        "mechanism": "narrow_noop_decay_recoverable",
+        "fatal_state": {
+          "step": 1058,
+          "vel": 189.9,
+          "cp": 0.968,
+          "lane": -2.68,
+          "path_level": 2,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.22,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_LEFT"
+          ],
+          "t-1": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "JUMP",
+            "SLIDE"
+          ],
+          "t-2": [
+            "NOOP"
+          ],
+          "t-3": [
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10153,
+        "dist_m": 641.0,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 406,
+          "vel": 148.9,
+          "cp": 0.893,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      },
+      {
+        "seed": 10170,
+        "dist_m": 1180.9,
+        "death_type": 1,
+        "mechanism": "premature_turn_wait_noop_recoverable",
+        "fatal_state": {
+          "step": 677,
+          "vel": 182.4,
+          "cp": 0.245,
+          "lane": -0.0,
+          "path_level": 3,
+          "is_turn": true,
+          "can_tl": false,
+          "can_tr": true,
+          "narrow_norm": 0.5,
+          "chosen_action": "TURN_RIGHT"
+        },
+        "counterfactual_survivors": {
+          "t-0": [
+            "STRAFE_RIGHT",
+            "JUMP",
+            "NOOP"
+          ],
+          "t-1": [
+            "STRAFE_LEFT"
+          ],
+          "t-2": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT"
+          ],
+          "t-3": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "SLIDE"
+          ]
+        }
+      },
+      {
+        "seed": 10187,
+        "dist_m": 648.0,
+        "death_type": 4,
+        "mechanism": "jump_or_crevasse_timing_recoverable",
+        "fatal_state": {
+          "step": 438,
+          "vel": 156.5,
+          "cp": 0.983,
+          "lane": 0.0,
+          "path_level": 3,
+          "is_turn": false,
+          "can_tl": false,
+          "can_tr": false,
+          "narrow_norm": 0.5,
+          "chosen_action": "NOOP"
+        },
+        "counterfactual_survivors": {
+          "t-5": [
+            "STRAFE_LEFT",
+            "STRAFE_RIGHT",
+            "NOOP"
+          ]
+        }
+      }
+    ]
+  },
+  "world_b": {
+    "stage5c_in_world_b": {
+      "episodes": 15,
+      "mean_dist": 106.6,
+      "median_dist": 105.7,
+      "mechanisms": {
+        "late_turn_or_deadletter": 10,
+        "linger_double_turn_stumble": 2,
+        "jump_exec_lat_or_wide_gap_miss": 3
+      },
+      "samples": [
+        {
+          "seed": 10000,
+          "step": 69,
+          "dist": 105.7,
+          "dt": 1,
+          "mech": "late_turn_or_deadletter",
+          "last_2_acts": [
+            "NOOP",
+            "NOOP"
+          ],
+          "cp": 0.959,
+          "is_turn": false
+        },
+        {
+          "seed": 10017,
+          "step": 60,
+          "dist": 89.8,
+          "dt": 1,
+          "mech": "linger_double_turn_stumble",
+          "last_2_acts": [
+            "TURN_LEFT",
+            "TURN_LEFT"
+          ],
+          "cp": 0.818,
+          "is_turn": true
+        },
+        {
+          "seed": 10034,
+          "step": 34,
+          "dist": 48.5,
+          "dt": 4,
+          "mech": "jump_exec_lat_or_wide_gap_miss",
+          "last_2_acts": [
+            "NOOP",
+            "NOOP"
+          ],
+          "cp": 0.856,
+          "is_turn": false
+        },
+        {
+          "seed": 10051,
+          "step": 98,
+          "dist": 154.7,
+          "dt": 1,
+          "mech": "linger_double_turn_stumble",
+          "last_2_acts": [
+            "TURN_RIGHT",
+            "TURN_RIGHT"
+          ],
+          "cp": 0.816,
+          "is_turn": true
+        },
+        {
+          "seed": 10068,
+          "step": 39,
+          "dist": 56.5,
+          "dt": 4,
+          "mech": "jump_exec_lat_or_wide_gap_miss",
+          "last_2_acts": [
+            "NOOP",
+            "NOOP"
+          ],
+          "cp": 0.998,
+          "is_turn": false
+        }
+      ]
+    },
+    "ppo_in_world_b": {
+      "episodes": 30,
+      "mean_dist": 1973.8,
+      "median_dist": 1362.9,
+      "p90_dist": 4798.1,
+      "max_dist": 5760.7,
+      "death_types": {
+        "2": 4,
+        "1": 13,
+        "3": 3,
+        "5": 10
+      },
+      "mechanisms": {
+        "low_obstacle_missed_jump": 4,
+        "turn_or_hole_trap_fall": 12,
+        "airborne_slide_trap": 10,
+        "missed_slide": 3,
+        "narrow_bridge_fall": 1
+      },
+      "samples": [
+        {
+          "seed": 10000,
+          "step": 135,
+          "dist": 222.9,
+          "dt": 2,
+          "mech": "low_obstacle_missed_jump",
+          "vel": 148.4,
+          "airborne": true,
+          "act": "NOOP",
+          "slh": 0.0,
+          "l_mrg": 0.72
+        },
+        {
+          "seed": 10017,
+          "step": 563,
+          "dist": 1268.2,
+          "dt": 1,
+          "mech": "turn_or_hole_trap_fall",
+          "vel": 183.4,
+          "airborne": false,
+          "act": "JUMP",
+          "slh": 0.0,
+          "l_mrg": 0.82
+        },
+        {
+          "seed": 10034,
+          "step": 517,
+          "dist": 1138.3,
+          "dt": 3,
+          "mech": "airborne_slide_trap",
+          "vel": 181.8,
+          "airborne": true,
+          "act": "NOOP",
+          "slh": 0.0,
+          "l_mrg": 1.0
+        },
+        {
+          "seed": 10051,
+          "step": 696,
+          "dist": 1656.2,
+          "dt": 1,
+          "mech": "turn_or_hole_trap_fall",
+          "vel": 187.5,
+          "airborne": false,
+          "act": "TURN_RIGHT",
+          "slh": 0.0,
+          "l_mrg": 0.87
+        },
+        {
+          "seed": 10068,
+          "step": 641,
+          "dist": 1493.8,
+          "dt": 2,
+          "mech": "low_obstacle_missed_jump",
+          "vel": 185.9,
+          "airborne": false,
+          "act": "NOOP",
+          "slh": 0.0,
+          "l_mrg": 0.84
+        },
+        {
+          "seed": 10085,
+          "step": 511,
+          "dist": 1121.5,
+          "dt": 1,
+          "mech": "turn_or_hole_trap_fall",
+          "vel": 181.6,
+          "airborne": false,
+          "act": "JUMP",
+          "slh": 0.0,
+          "l_mrg": 0.86
+        },
+        {
+          "seed": 10102,
+          "step": 882,
+          "dist": 2228.2,
+          "dt": 1,
+          "mech": "turn_or_hole_trap_fall",
+          "vel": 193.7,
+          "airborne": true,
+          "act": "NOOP",
+          "slh": 0.0,
+          "l_mrg": 0.91
+        },
+        {
+          "seed": 10119,
+          "step": 644,
+          "dist": 1502.5,
+          "dt": 5,
+          "mech": "airborne_slide_trap",
+          "vel": 186.0,
+          "airborne": true,
+          "act": "NOOP",
+          "slh": 0.0,
+          "l_mrg": 1.0
+        }
+      ]
+    }
+  }
+}
