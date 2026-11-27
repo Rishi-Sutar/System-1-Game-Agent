@@ -18,12 +18,13 @@ build/
 # Data and Models
 data/raw/
 data/processed/*.parquet
-data/splits/train_stage*.parquet
+data/splits/*.parquet
 checkpoints/*.pt
 checkpoints/*.pth
 checkpoints/stage*/
 runs/
 logs/
+results/
 
 # OS
 Thumbs.db
