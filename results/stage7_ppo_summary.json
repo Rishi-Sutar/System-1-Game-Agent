@@ -1,0 +1,420 @@
+{
+  "world_b": {
+    "world": "B",
+    "checkpoint": "checkpoints\\stage7_world_b.pt",
+    "init_eval": {
+      "episodes": 16,
+      "mean_dist": 1379.5800060390131,
+      "median_dist": 1514.1740801010492,
+      "p10_dist": 729.5301107758955,
+      "p90_dist": 1957.4937536574603,
+      "max_dist": 2070.6956581758386,
+      "collision_rate": 1.0,
+      "truncation_rate": 0.0,
+      "mean_steps": 600.375,
+      "death_types": {
+        "1": 12,
+        "3": 1,
+        "2": 2,
+        "4": 1
+      }
+    },
+    "best_val_mean": 2093.867755258779,
+    "best_val_median": 1618.023952748238,
+    "total_timesteps": 614400,
+    "elapsed_s": 1303.81,
+    "history": [
+      {
+        "update": 30,
+        "timesteps": 61440,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1093.7313002275796,
+          "median_dist": 1233.2660911921396,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 1957.4937536574603,
+          "max_dist": 2665.118827787154,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 481.375,
+          "death_types": {
+            "1": 7,
+            "3": 2,
+            "4": 4,
+            "2": 1,
+            "5": 2
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 60,
+        "timesteps": 122880,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1280.8541339560334,
+          "median_dist": 1085.6225528696395,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 2802.183292163877,
+          "max_dist": 4298.399940871548,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 535.8125,
+          "death_types": {
+            "1": 8,
+            "3": 2,
+            "4": 4,
+            "5": 2
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 90,
+        "timesteps": 184320,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1333.0663622103016,
+          "median_dist": 1470.3688021615383,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 2414.483105052734,
+          "max_dist": 4117.363046543343,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 547.4375,
+          "death_types": {
+            "1": 5,
+            "3": 2,
+            "4": 4,
+            "5": 3,
+            "2": 2
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 120,
+        "timesteps": 245760,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1548.8558567762072,
+          "median_dist": 1474.7585057559704,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 2705.0724387763844,
+          "max_dist": 6362.063446776866,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 609.3125,
+          "death_types": {
+            "1": 7,
+            "3": 2,
+            "4": 4,
+            "2": 2,
+            "5": 1
+          }
+        },
+        "improved": true
+      },
+      {
+        "update": 150,
+        "timesteps": 307200,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1489.438940933752,
+          "median_dist": 1474.7585057559704,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 2569.408828100103,
+          "max_dist": 5461.863376776835,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 598.6875,
+          "death_types": {
+            "1": 7,
+            "3": 1,
+            "4": 4,
+            "2": 1,
+            "5": 3
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 180,
+        "timesteps": 368640,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1486.9827418609561,
+          "median_dist": 1474.7585057559704,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 2569.408828100103,
+          "max_dist": 5461.863376776835,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 597.0625,
+          "death_types": {
+            "1": 7,
+            "3": 2,
+            "4": 4,
+            "2": 1,
+            "5": 2
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 210,
+        "timesteps": 430080,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 2093.867755258779,
+          "median_dist": 1618.023952748238,
+          "p10_dist": 942.137376151187,
+          "p90_dist": 4360.449006890105,
+          "max_dist": 5237.7471767768275,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 814.875,
+          "death_types": {
+            "1": 10,
+            "3": 2,
+            "2": 2,
+            "5": 2
+          }
+        },
+        "improved": true
+      },
+      {
+        "update": 240,
+        "timesteps": 491520,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1645.5204785204014,
+          "median_dist": 1474.7585057559704,
+          "p10_dist": 729.5301107758955,
+          "p90_dist": 2804.69933688904,
+          "max_dist": 4191.874284625219,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 672.625,
+          "death_types": {
+            "1": 10,
+            "3": 3,
+            "2": 1,
+            "5": 2
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 270,
+        "timesteps": 552960,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1654.2260380612352,
+          "median_dist": 1508.4130083862105,
+          "p10_dist": 741.4994548531945,
+          "p90_dist": 2414.483105052734,
+          "max_dist": 4191.874284625219,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 683.0,
+          "death_types": {
+            "1": 10,
+            "3": 2,
+            "2": 1,
+            "5": 3
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 300,
+        "timesteps": 614400,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 1061.7214524874018,
+          "median_dist": 1121.0272783648484,
+          "p10_dist": 62.92245497702968,
+          "p90_dist": 1717.4716935975262,
+          "max_dist": 2807.273017157907,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 463.0,
+          "death_types": {
+            "1": 7,
+            "3": 3,
+            "4": 3,
+            "2": 2,
+            "5": 1
+          }
+        },
+        "improved": false
+      }
+    ]
+  },
+  "world_a": {
+    "world": "A",
+    "checkpoint": "checkpoints\\stage7_world_a.pt",
+    "init_eval": {
+      "episodes": 16,
+      "mean_dist": 2392.0102064576677,
+      "median_dist": 2328.9270466719977,
+      "p10_dist": 1672.2486046284953,
+      "p90_dist": 3077.1053805554857,
+      "max_dist": 3234.400259689784,
+      "collision_rate": 1.0,
+      "truncation_rate": 0.0,
+      "mean_steps": 1279.875,
+      "death_types": {
+        "1": 16
+      }
+    },
+    "best_val_mean": 5997.227127113194,
+    "best_val_median": 6322.2857539316365,
+    "total_timesteps": 409600,
+    "elapsed_s": 915.31,
+    "history": [
+      {
+        "update": 30,
+        "timesteps": 61440,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 2147.416944893999,
+          "median_dist": 2304.7813552090233,
+          "p10_dist": 818.279096147276,
+          "p90_dist": 3212.151959896837,
+          "max_dist": 3769.366018752421,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 1184.5,
+          "death_types": {
+            "1": 14,
+            "4": 2
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 60,
+        "timesteps": 122880,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 4887.968585904504,
+          "median_dist": 4351.423390376143,
+          "p10_dist": 2653.667235549974,
+          "p90_dist": 8760.000479239981,
+          "max_dist": 9092.962815905565,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 2511.1875,
+          "death_types": {
+            "1": 14,
+            "2": 2
+          }
+        },
+        "improved": true
+      },
+      {
+        "update": 90,
+        "timesteps": 184320,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 5309.614631512117,
+          "median_dist": 5247.77385968624,
+          "p10_dist": 3371.1083854642175,
+          "p90_dist": 7705.325691039126,
+          "max_dist": 8691.025688414338,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 2657.375,
+          "death_types": {
+            "1": 16
+          }
+        },
+        "improved": true
+      },
+      {
+        "update": 120,
+        "timesteps": 245760,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 4656.902048165524,
+          "median_dist": 3707.234147840134,
+          "p10_dist": 2718.2616343996333,
+          "p90_dist": 8091.039638230011,
+          "max_dist": 9348.100448751607,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 2338.9375,
+          "death_types": {
+            "1": 15,
+            "2": 1
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 150,
+        "timesteps": 307200,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 5217.334033014882,
+          "median_dist": 5439.783237524796,
+          "p10_dist": 2277.8779101184537,
+          "p90_dist": 7691.763180466701,
+          "max_dist": 9601.200489287621,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 2648.1875,
+          "death_types": {
+            "1": 13,
+            "2": 3
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 180,
+        "timesteps": 368640,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 4435.675227253995,
+          "median_dist": 4407.199450269249,
+          "p10_dist": 3080.687749039673,
+          "p90_dist": 7058.979416049568,
+          "max_dist": 7300.732320462541,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 2227.5,
+          "death_types": {
+            "1": 14,
+            "4": 1,
+            "2": 1
+          }
+        },
+        "improved": false
+      },
+      {
+        "update": 200,
+        "timesteps": 409600,
+        "eval": {
+          "episodes": 16,
+          "mean_dist": 5997.227127113194,
+          "median_dist": 6322.2857539316365,
+          "p10_dist": 3493.1756803955686,
+          "p90_dist": 8206.950981594506,
+          "max_dist": 9068.562499615326,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 2981.0,
+          "death_types": {
+            "1": 12,
+            "4": 2,
+            "2": 2
+          }
+        },
+        "improved": true
+      }
+    ]
+  }
+}
