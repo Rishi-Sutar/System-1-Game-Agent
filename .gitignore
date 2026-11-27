@@ -27,11 +27,13 @@ logs/
 results/
 
 # Binaries and Device artifacts
+bin/
 *.apk
 *.apkm
 *.jar
 *.so
 *.so.xz
+*.idsig
 temple-run-apk/
 *.keystore
 
