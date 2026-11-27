@@ -1,0 +1,182 @@
+{
+  "world_a": {
+    "world": "A",
+    "checkpoint": "checkpoints\\stage6_dagger_a.pt",
+    "val_seeds_count": 30,
+    "rounds": [
+      {
+        "round": "reused",
+        "eval": {
+          "episodes": 30,
+          "mean_dist": 2327.1355217387127,
+          "median_dist": 2290.4061805673646,
+          "p10_dist": 1747.0811626828317,
+          "p90_dist": 2968.4718827450924,
+          "max_dist": 4189.743829497707,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 1248.0333333333333,
+          "death_types": {
+            "2": 5,
+            "1": 25
+          }
+        },
+        "ckpt": "checkpoints\\stage6_dagger_a.pt"
+      }
+    ],
+    "baselines": {
+      "stage3": {
+        "episodes": 30,
+        "mean_dist": 1939.862186597252,
+        "median_dist": 1740.920317394383,
+        "p10_dist": 825.0517425633647,
+        "p90_dist": 2880.078086079947,
+        "max_dist": 6660.489861593271,
+        "collision_rate": 1.0,
+        "truncation_rate": 0.0,
+        "mean_steps": 1087.6,
+        "death_types": {
+          "1": 19,
+          "4": 11
+        }
+      },
+      "stage5c": {
+        "episodes": 30,
+        "mean_dist": 1988.7581306703448,
+        "median_dist": 1738.3875354099166,
+        "p10_dist": 825.0517425633647,
+        "p90_dist": 3200.733907300377,
+        "max_dist": 5821.426572875399,
+        "collision_rate": 1.0,
+        "truncation_rate": 0.0,
+        "mean_steps": 1113.1,
+        "death_types": {
+          "1": 19,
+          "4": 11
+        }
+      }
+    }
+  },
+  "world_b": {
+    "world": "B",
+    "checkpoint": "checkpoints\\stage6_dagger_b.pt",
+    "val_seeds_count": 30,
+    "rounds": [
+      {
+        "round": 0,
+        "train_rows": 6406,
+        "val_loss": 0.6237302483949311,
+        "eval": {
+          "episodes": 30,
+          "mean_dist": 535.0410377228474,
+          "median_dist": 503.4494475039983,
+          "p10_dist": 119.12406482977107,
+          "p90_dist": 994.3710952293768,
+          "max_dist": 1202.9857952687696,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 281.43333333333334,
+          "death_types": {
+            "4": 10,
+            "1": 15,
+            "2": 2,
+            "5": 3
+          }
+        },
+        "ckpt": "checkpoints\\stage6_world_b\\round_0\\best_model.pt"
+      },
+      {
+        "round": 1,
+        "train_rows": 7096,
+        "val_loss": 0.6270559753919747,
+        "eval": {
+          "episodes": 30,
+          "mean_dist": 226.70745318289565,
+          "median_dist": 166.37372664556113,
+          "p10_dist": 105.0652382786019,
+          "p90_dist": 415.2142272690754,
+          "max_dist": 794.9334491534419,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 132.9,
+          "death_types": {
+            "4": 15,
+            "1": 12,
+            "2": 3
+          }
+        },
+        "ckpt": "checkpoints\\stage6_world_b\\round_1\\best_model.pt",
+        "dagger_stats": {
+          "episodes": 100,
+          "failed_episodes": 100,
+          "recovered_states": 345,
+          "unrecoverable_states": 544,
+          "mean_distance": 1295.5595294240984
+        }
+      },
+      {
+        "round": 2,
+        "train_rows": 7816,
+        "val_loss": 0.6508179851790773,
+        "eval": {
+          "episodes": 30,
+          "mean_dist": 251.06322491394175,
+          "median_dist": 200.78495594589788,
+          "p10_dist": 107.25071899278049,
+          "p90_dist": 400.9544231188022,
+          "max_dist": 1128.2778322766399,
+          "collision_rate": 1.0,
+          "truncation_rate": 0.0,
+          "mean_steps": 146.4,
+          "death_types": {
+            "1": 10,
+            "4": 18,
+            "2": 2
+          }
+        },
+        "ckpt": "checkpoints\\stage6_world_b\\round_2\\best_model.pt",
+        "dagger_stats": {
+          "episodes": 100,
+          "failed_episodes": 100,
+          "recovered_states": 360,
+          "unrecoverable_states": 516,
+          "mean_distance": 1377.2548522623788
+        }
+      }
+    ],
+    "baselines": {
+      "stage5c": {
+        "episodes": 30,
+        "mean_dist": 104.20685996933817,
+        "median_dist": 105.73561658879669,
+        "p10_dist": 67.31162984987719,
+        "p90_dist": 141.67338209004893,
+        "max_dist": 148.6667678576865,
+        "collision_rate": 1.0,
+        "truncation_rate": 0.0,
+        "mean_steps": 69.03333333333333,
+        "death_types": {
+          "4": 6,
+          "1": 24
+        }
+      },
+      "ppo_shipped": {
+        "episodes": 30,
+        "mean_dist": 2121.6318488175084,
+        "median_dist": 1534.8378582119767,
+        "p10_dist": 140.1181814680866,
+        "p90_dist": 4830.229219776814,
+        "max_dist": 5753.214436776845,
+        "collision_rate": 1.0,
+        "truncation_rate": 0.0,
+        "mean_steps": 787.5,
+        "death_types": {
+          "3": 4,
+          "1": 15,
+          "2": 8,
+          "5": 3
+        }
+      }
+    }
+  }
+}

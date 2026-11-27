@@ -157,6 +157,14 @@ class SystemOneAgent:
 
         if obs_arr.shape[0] == self.state_dim:
             return obs_arr[: O.OBS_LEN], obs_arr
+        if (
+            self.state_dim == O.OBS_LEN
+            and self.action_history_len == 0
+            and obs_arr.shape[0] > O.OBS_LEN
+            and (obs_arr.shape[0] - O.OBS_LEN) % C.N_ACTIONS == 0
+        ):
+            base_obs = obs_arr[: O.OBS_LEN]
+            return base_obs, base_obs
         if obs_arr.shape[0] == O.OBS_LEN and self.action_history_len > 0:
             expected_len = O.OBS_LEN + self.action_history_len * C.N_ACTIONS
             if expected_len != self.state_dim:

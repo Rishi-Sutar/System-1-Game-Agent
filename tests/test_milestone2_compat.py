@@ -79,6 +79,12 @@ def test_legacy_39dim_checkpoints_load_and_preserve_predictions():
         assert a1 == a2
         np.testing.assert_allclose(p1, p2, atol=1e-7)
 
+        # Must also accept 67-dim (obs + action_history) cleanly by reading its 39-dim prefix
+        obs67 = np.concatenate([obs2, np.zeros(28, dtype=np.float32)])
+        agent.reset()
+        a3 = agent.predict(obs67, info2)
+        assert a3 == a2
+
 
 def test_67dim_checkpoint_loading_with_and_without_metadata(tmp_path: Path):
     """67-dim checkpoints resolve correctly via both model_config and shape inference."""

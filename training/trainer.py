@@ -28,9 +28,11 @@ class ContrastiveTrainer:
         margin: float = 0.5,
         hard_negative_weight: float = 0.5,
         device: str = "cpu",
+        model_config: dict[str, Any] | None = None,
     ):
         self.model = model.to(device)
         self.device = device
+        self.model_config = dict(model_config) if model_config is not None else None
         self.loss_fn = loss_fn or ContrastiveDecisionLoss(
             margin=margin,
             hard_negative_weight=hard_negative_weight,
@@ -270,13 +272,13 @@ class ContrastiveTrainer:
 
     def save_checkpoint(self, path: Path, epoch: int, val_loss: float):
         """Save model weights and metadata."""
-        torch.save(
-            {
-                "epoch": epoch,
-                "model_state_dict": self.model.state_dict(),
-                "optimizer_state_dict": self.optimizer.state_dict(),
-                "val_loss": val_loss,
-                "temperature": float(self.model.temperature.item()),
-            },
-            path,
-        )
+        payload: dict[str, Any] = {
+            "epoch": epoch,
+            "model_state_dict": self.model.state_dict(),
+            "optimizer_state_dict": self.optimizer.state_dict(),
+            "val_loss": val_loss,
+            "temperature": float(self.model.temperature.item()),
+        }
+        if self.model_config is not None:
+            payload["model_config"] = dict(self.model_config)
+        torch.save(payload, path)
