@@ -26,6 +26,15 @@ runs/
 logs/
 results/
 
+# Binaries and Device artifacts
+*.apk
+*.apkm
+*.jar
+*.so
+*.so.xz
+temple-run-apk/
+*.keystore
+
 # OS
 Thumbs.db
 Desktop.ini
