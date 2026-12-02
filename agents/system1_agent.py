@@ -26,10 +26,14 @@ def infer_checkpoint_spec(ckpt: dict[str, Any]) -> dict[str, Any]:
 
     # Identify Linear layers in state_encoder.network sequentially (Linear has 2D weights; LayerNorm has 1D)
     linear_items: list[tuple[int, torch.Tensor]] = []
+    prefix = ""
     for k, v in state_dict.items():
-        if k.startswith("state_encoder.network.") and k.endswith(".weight") and v.ndim == 2:
-            idx = int(k.split(".")[2])
+        if "state_encoder.network." in k and k.endswith(".weight") and v.ndim == 2:
+            parts = k.split("state_encoder.network.")[1].split(".")
+            idx = int(parts[0])
             linear_items.append((idx, v))
+            if k.startswith("base_model."):
+                prefix = "base_model."
     linear_items.sort(key=lambda pair: pair[0])
 
     if not linear_items:
@@ -38,8 +42,11 @@ def infer_checkpoint_spec(ckpt: dict[str, Any]) -> dict[str, Any]:
     inferred_state_dim = int(linear_items[0][1].shape[1])
     inferred_hidden_dims = tuple(int(w.shape[0]) for _, w in linear_items[:-1])
     inferred_emb_dim = int(linear_items[-1][1].shape[0])
-    inferred_num_actions = int(state_dict["action_encoder.embedding.weight"].shape[0])
-    inferred_act_hidden = int(state_dict["action_encoder.projection.0.weight"].shape[0])
+    act_emb_key = f"{prefix}action_encoder.embedding.weight"
+    act_proj_key = f"{prefix}action_encoder.projection.0.weight"
+    inferred_num_actions = int(state_dict[act_emb_key].shape[0])
+    inferred_act_hidden = int(state_dict[act_proj_key].shape[0])
+    has_residuals = any(k.startswith("head_strafe.") for k in state_dict)
 
     state_dim = int(cfg.get("state_dim", inferred_state_dim))
     num_actions = int(cfg.get("num_actions", inferred_num_actions))
@@ -64,6 +71,7 @@ def infer_checkpoint_spec(ckpt: dict[str, Any]) -> dict[str, Any]:
         "action_hidden_dim": action_hidden_dim,
         "action_history_len": action_history_len,
         "allow_approach_turn": allow_approach_turn,
+        "has_residuals": has_residuals,
     }
 
 
@@ -117,16 +125,27 @@ class SystemOneAgent:
         )
 
         # 2. Instantiate Model
-        self.model = SystemOneContrastiveModel(
-            state_dim=spec["state_dim"],
-            num_actions=spec["num_actions"],
-            embedding_dim=spec["embedding_dim"],
-            state_hidden_dims=spec["state_hidden_dims"],
-            action_hidden_dim=spec["action_hidden_dim"],
+        has_residuals = bool(spec.get("has_residuals")) or ckpt.get("model_type") in (
+            "ModularResidualActorCritic",
+            "ModularResidualInference",
         )
-        self.model.load_state_dict(ckpt["model_state_dict"])
-        self.model.to(device)
-        self.model.eval()
+        if has_residuals:
+            from models.residual_rl import ModularResidualActorCritic
+            self.model, _ = ModularResidualActorCritic.from_champion_checkpoint(
+                self.checkpoint_path, device=device
+            )
+            self.model.eval()
+        else:
+            self.model = SystemOneContrastiveModel(
+                state_dim=spec["state_dim"],
+                num_actions=spec["num_actions"],
+                embedding_dim=spec["embedding_dim"],
+                state_hidden_dims=spec["state_hidden_dims"],
+                action_hidden_dim=spec["action_hidden_dim"],
+            )
+            self.model.load_state_dict(ckpt["model_state_dict"])
+            self.model.to(device)
+            self.model.eval()
 
         # 3. Instantiate High-Speed Inference Engine
         self.engine = SystemOneInferenceEngine(
